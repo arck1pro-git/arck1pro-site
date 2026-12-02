@@ -85,6 +85,18 @@ const nextConfig: NextConfig = {
         destination: '/blog/credito-com-garantia-real-como-funciona-tipos-de-garantia-e-riscos',
         permanent: true,
       },
+      // A Airticles limita o slug a 100 caracteres: ao fixar o slug destes dois
+      // posts (02/12/2026) a URL longa antiga deixou de existir.
+      {
+        source: '/blog/planejamento-sucessorio-patrimonial-por-que-ativos-imobiliarios-pesam-mais-que-ativos-financeiros-no-inventario',
+        destination: '/blog/planejamento-sucessorio-por-que-imoveis-pesam-no-inventario',
+        permanent: true,
+      },
+      {
+        source: '/blog/projecao-da-selic-para-2027-o-que-esperar-dos-juros-no-novo-mandato-e-como-isso-afeta-seus-investimentos',
+        destination: '/blog/projecao-da-selic-para-2027',
+        permanent: true,
+      },
     ];
   },
 };
