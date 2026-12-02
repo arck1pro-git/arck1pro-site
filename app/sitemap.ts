@@ -4,9 +4,11 @@ import { COMPARATIVOS } from '@/lib/comparativos'
 import { GUIAS, GUIA_SLUGS } from '@/lib/guias'
 import { SITE_URL } from '@/lib/site'
 
-// Regera a cada hora. O sitemap em produção estava congelado no build de
-// 28/08/2026, listando 48 URLs que já não existiam e só 2 dos posts no ar.
-export const revalidate = 3600
+// Gerado a cada pedido. Com `revalidate` o sitemap ficou preso na versão do
+// deploy de 20/10/2026 (68 posts, enquanto o blog já listava 84): os 16 posts
+// publicados depois não chegavam ao Google. A listagem da API já tem cache de
+// 5 minutos (lib/airticles), então gerar a cada pedido não pesa na API.
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Páginas fixas e comparativos vão sem lastmod: a data do build mudava a cada
@@ -79,10 +81,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   } catch (err) {
     console.error('[sitemap] Airticles API error:', err)
-    // Em produção, relança: a regeração falha e o Next segue servindo o
-    // sitemap anterior, em vez de publicar por uma hora um sitemap sem posts.
-    // No build, segue sem posts para uma instabilidade da API não travar o deploy.
-    if (process.env.NEXT_PHASE !== 'phase-production-build') throw err
+    // Relança: a resposta vira erro 5xx, que o Google trata como temporário e
+    // tenta de novo, em vez de receber um sitemap sem posts.
+    throw err
   }
 
   return [...staticRoutes, ...guias, ...comparativos, ...postRoutes]

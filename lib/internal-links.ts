@@ -54,7 +54,7 @@ export const LINK_RULES: LinkRule[] = [
   // SCP e estrutura jurídica
   post(24757, 'contrato de sociedade em conta de participação', 'contrato da SCP', 'contrato de SCP'),
   post(20665, 'Sociedade de Propósito Específico', 'SPE', 'estrutura jurídica', 'personalidade jurídica', 'veículo jurídico'),
-  post(20715, 'sócio ostensivo', 'sócios ostensivos'),
+  post(20391, 'sócio ostensivo', 'sócios ostensivos'),
   post(23935, 'sócio participante', 'sócios participantes'),
   post(24762, 'investimento sem imposto de renda', 'sem imposto de renda', 'isenção'),
   post(20663, 'pessoa física', 'pessoas físicas'),
@@ -99,22 +99,23 @@ export const LINK_RULES: LinkRule[] = [
   post(18465, 'imóvel na planta', 'imóveis na planta'),
   post(18463, 'valorização imobiliária', 'valorização de imóveis', 'valorização dos imóveis'),
   post(20660, 'melhor investimento', 'melhores investimentos', 'alocação de capital'),
-  post(26127, 'R$ 1 milhão'),
+  post(26127, 'R$ 1 milhão', '1 milhão'),
   post(26133, 'R$ 2 milhões'),
-  post(26130, 'R$ 500 mil'),
+  post(26130, 'R$ 500 mil', 'R$ 500.000'),
   post(26136, 'R$ 300 mil'),
-  post(26139, 'R$ 200 mil'),
-  post(26134, 'imposto de renda sobre aluguel', 'tributação do aluguel', 'tributação dos aluguéis'),
+  post(26139, 'R$ 200 mil', '200 mil'),
+  post(26134, 'imposto de renda sobre aluguel', 'tributação do aluguel', 'tributação dos aluguéis', 'renda de aluguel', 'carnê-leão', 'aluguéis'),
   post(26137, 'ganho de capital'),
 
   // Mercado e tributação
   post(18458, 'mercado imobiliário em 2026', 'mercado imobiliário 2026'),
   post(18471, 'tendências do mercado imobiliário'),
+  post(26732, 'Selic para 2027', 'Selic em 2027', 'projeção da Selic'),
   post(18468, 'taxa Selic', 'Selic'),
   post(20654, 'reforma tributária'),
 
   // Patrimônio e sucessão
-  post(26135, 'family office'),
+  post(26135, 'family office', 'gestão patrimonial'),
   post(20658, 'holding familiar'),
   post(20651, 'planejamento sucessório', 'sucessão patrimonial'),
   post(20659, 'inventário'),
@@ -134,7 +135,9 @@ export const LINK_RULES: LinkRule[] = [
 
   // Artigos centrais: termos que aparecem em quase todo texto
   post(20390, 'ARI'),
-  post(20391, 'Sociedade em Conta de Participação', 'SCP'),
+  // SCP: o Google já mostra mais o post 20715 (cerca de 200 impressões em 90
+  // dias, contra cerca de 120 do 20391); ele é o central do tema.
+  post(20715, 'Sociedade em Conta de Participação', 'SCP'),
   post(24764, 'incorporação imobiliária', 'incorporações imobiliárias'),
   post(24765, 'investimento imobiliário', 'investimentos imobiliários'),
   post(20652, 'garantia real', 'garantias reais'),
@@ -145,6 +148,7 @@ export const LINK_RULES: LinkRule[] = [
   post(20394, 'tese de terreno'),
   post(20401, 'estruturadora', 'estruturadoras'),
   post(20393, 'tecnologia BIM', 'modelagem BIM'),
+  post(26732, 'juros'),
 ]
 
 // Links novos por artigo, e teto contando os links internos que o texto já traz.
@@ -292,7 +296,8 @@ export function addContextualLinks(html: string, opts: LinkOptions): string {
       if (!hit) continue
       const end = hit.index + hit[0].length
       parts[i] = `${part.slice(0, hit.index)}<a href="${rule.href}">${hit[0]}</a>${part.slice(end)}`
-      rules.splice(r, 1)
+      // Um link por destino: sai também qualquer outra regra que aponte para ele.
+      for (let k = rules.length - 1; k >= 0; k--) if (rules[k].href === rule.href) rules.splice(k, 1)
       blockLinked = true
       added++
       break
