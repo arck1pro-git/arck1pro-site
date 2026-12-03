@@ -35,6 +35,9 @@ export const LINK_RULES: LinkRule[] = [
   page('/onde-investir-100-mil', 'onde investir'),
   page('/investimento-isento-de-imposto-de-renda', 'isento de imposto de renda', 'isenção de imposto de renda', 'isentos de imposto de renda'),
   page('/ari-e-confiavel', 'é confiável'),
+  // Destino do grupo do litoral. "Porto Belo" sozinho fica com o post 20657,
+  // que compara as cidades; aqui só os termos de quem quer investir na cidade.
+  page('/portobelo', 'investir em Porto Belo', 'imóveis em Porto Belo', 'Costa Esmeralda'),
   page('/simulador', 'simulador', 'simulação de rentabilidade'),
   page('/cdb', 'CDB', 'CDBs'),
   page('/poupanca', 'poupança'),
@@ -186,6 +189,12 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+/** Termo como palavra inteira. Sigla (ARI, SCP, CRI) casa só em maiúsculas; o resto ignora caixa. */
+export function phraseRegex(phrase: string): RegExp {
+  const sigla = phrase === phrase.toUpperCase() && /[A-Z]/.test(phrase)
+  return new RegExp(`(?<![${WORD}])${escapeRegex(phrase)}(?![${WORD}])`, sigla ? '' : 'i')
+}
+
 interface CompiledRule {
   href: string
   regexes: RegExp[]
@@ -196,12 +205,7 @@ function compile(rules: LinkRule[], resolve: (t: LinkTarget) => string | null): 
   for (const rule of rules) {
     const href = resolve(rule.target)
     if (!href) continue
-    const regexes = rule.phrases.map((phrase) => {
-      // Sigla (ARI, SCP, CRI) casa só em maiúsculas; o resto ignora caixa.
-      const sigla = phrase === phrase.toUpperCase() && /[A-Z]/.test(phrase)
-      return new RegExp(`(?<![${WORD}])${escapeRegex(phrase)}(?![${WORD}])`, sigla ? '' : 'i')
-    })
-    out.push({ href, regexes })
+    out.push({ href, regexes: rule.phrases.map(phraseRegex) })
   }
   return out
 }

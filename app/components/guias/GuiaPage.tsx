@@ -13,6 +13,8 @@ import { SITE_NAME, SITE_URL, absoluteUrl, jsonLdString } from '@/lib/site'
 import { pageMetadata } from '@/lib/seo'
 import AutorBox from '@/app/components/AutorBox'
 import { AUTOR_ORGANIZACAO, PRODUTO_ID } from '@/lib/empresa'
+import { planejarLinks } from '@/lib/links-paginas'
+import TextoLinkado from '@/app/components/TextoLinkado'
 
 // Página de guia do investidor: resposta direta no topo (o trecho que buscador
 // e IA citam), tabelas com números calculados da tabela oficial, simulador,
@@ -138,10 +140,23 @@ function TabelaGuia({ tabela }: { tabela: Tabela }) {
   )
 }
 
+/** Plano de links do texto corrido do guia, por chave seção:parágrafo / seção:item. */
+function linksDoGuia(g: Guia) {
+  const chaves: string[] = []
+  const textos: string[] = []
+  for (const s of g.secoes) {
+    s.paragrafos?.forEach((p, i) => { chaves.push(`${s.id}:p${i}`); textos.push(p) })
+    s.lista?.forEach((item, i) => { chaves.push(`${s.id}:l${i}`); textos.push(item) })
+  }
+  const plano = planejarLinks(textos, `/${g.slug}`)
+  return new Map(chaves.map((k, i) => [k, plano[i]]))
+}
+
 export default function GuiaPage({ slug }: { slug: GuiaSlug }) {
   const g = GUIAS[slug]
   const whatsapp = whatsappUrl(g.mensagemWhatsapp)
   const relacionados = GUIA_SLUGS.filter((s) => s !== slug).map((s) => GUIAS[s])
+  const links = linksDoGuia(g)
 
   return (
     <main
@@ -247,7 +262,7 @@ export default function GuiaPage({ slug }: { slug: GuiaSlug }) {
                     className="font-sans text-navy"
                     style={{ fontSize: 'var(--fs-16)', lineHeight: 1.85, margin: 'var(--s-5) 0 0', maxWidth: 820 }}
                   >
-                    {p}
+                    <TextoLinkado texto={p} link={links.get(`${s.id}:p${i}`) ?? null} />
                   </p>
                 ))}
                 {s.lista &&
@@ -258,9 +273,9 @@ export default function GuiaPage({ slug }: { slug: GuiaSlug }) {
                         className="font-sans text-navy"
                         style={{ fontSize: 'var(--fs-16)', lineHeight: 1.85, margin: 'var(--s-5) 0 0', paddingLeft: '1.3em', maxWidth: 820 }}
                       >
-                        {s.lista.map((item) => (
+                        {s.lista.map((item, i) => (
                           <li key={item} style={{ marginTop: 'var(--s-2)' }}>
-                            {item}
+                            <TextoLinkado texto={item} link={links.get(`${s.id}:l${i}`) ?? null} />
                           </li>
                         ))}
                       </Lista>
