@@ -21,8 +21,8 @@ declare global {
   }
 }
 
-// Pixel da Meta da marca (Pixel Arck1pro 2026).
-export const PIXEL_META_ID = "2102101857297540";
+// Pixel da Meta da marca ("2026-arck1pro").
+export const PIXEL_META_ID = "2171144893522802";
 
 function consentimento(chave: "analytics" | "marketing") {
   try {
