@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Contador from "./Contador";
 import Depoimentos, { type Depoimento } from "./Depoimentos";
-import Inscricao from "./Inscricao";
+import Participar from "./Participar";
+import Rastreio from "./Rastreio";
 import s from "./superlive.module.css";
 import fotoFabricio from "@/public/fabhricio.png";
 import logo from "@/public/logo.png";
@@ -71,38 +72,7 @@ const DEPOIMENTOS: Depoimento[] = [
   },
 ];
 
-const PAUTA = [
-  {
-    n: "01",
-    titulo: "Quem ganha com o seu dinheiro",
-    texto:
-      "O banco usa o seu dinheiro para fazer negócios e fica com uma parte do lucro. Para você, sobra o que ele combinou de pagar.",
-  },
-  {
-    n: "02",
-    titulo: "O outro lado do balcão",
-    texto:
-      "Quem compra o apartamento está do lado de quem paga. Do outro lado está quem incorpora o prédio, e fica com o resultado.",
-  },
-  {
-    n: "03",
-    titulo: "Uma ideia nascida em alto mar",
-    texto:
-      "Séculos atrás, alguém colocava dinheiro num navio e dividia o lucro na volta. Hoje isso é lei no Brasil, e a viagem é a incorporação de um prédio.",
-  },
-  {
-    n: "04",
-    titulo: "Suas dúvidas, ao vivo",
-    texto:
-      "Você pergunta e o Fabrício responde na hora: prazo, contrato e como funciona a entrada no ARI.",
-  },
-];
-
 const LADOS = [
-  {
-    quem: "Quem paga aluguel",
-    texto: "Todo mês o dinheiro sai, e não volta.",
-  },
   {
     quem: "Quem compra o apartamento",
     texto: "Fica com um pedaço do prédio. E com o inquilino que atrasa, o imóvel vazio, a reforma.",
@@ -114,62 +84,26 @@ const LADOS = [
   },
 ];
 
-const PASSOS = [
-  {
-    titulo: "Você escolhe",
-    texto: "Quanto quer colocar e por quanto tempo, antes de entrar.",
-  },
-  {
-    titulo: "Entra como sócio",
-    texto: "De uma incorporação no litoral de Santa Catarina, sem comprar nenhum imóvel.",
-  },
-  {
-    titulo: "Tudo em contrato",
-    texto: "Prazo e lucro projetado definidos desde o início, registrados em contrato.",
-  },
-];
-
-const FAQ = [
-  {
-    p: "Quanto custa para participar?",
-    r: "Nada. A SUPER LIVE ARI é gratuita: basta se inscrever para receber o link.",
-  },
-  {
-    p: "Onde e quando acontece?",
-    r: "Na próxima segunda-feira, às 19h (horário de Brasília), 100% online. O link chega pelo WhatsApp que você informar.",
-  },
-  {
-    p: "Preciso investir alguma coisa?",
-    r: "Não. A live é para você entender como o ARI funciona e tirar as suas dúvidas ao vivo, sem compromisso.",
-  },
-];
-
 function Cta({ children = "Quero participar", grande = false }: { children?: string; grande?: boolean }) {
   return (
-    <a href="#participar" className={grande ? s.ctaGrande : s.cta}>
+    <Participar className={grande ? s.ctaGrande : s.cta}>
       {children}
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M5 12h14M13 6l6 6-6 6" />
+        <path d="M7 7h10v10" />
+        <path d="M7 17 17 7" />
       </svg>
-    </a>
+    </Participar>
   );
 }
 
 export default function SuperLivePage() {
   return (
     <div className={s.pagina}>
+      <Rastreio />
       {/* Barra do contador: fixa no topo, sempre apontando para a próxima segunda. */}
       <div className={s.barra}>
-        <div className={s.barraInner}>
-          <p className={s.barraTexto}>
-            <span className={s.pulso} aria-hidden />
-            <strong>SUPER LIVE ARI</strong>
-            <span className={s.barraData}>Próxima segunda · 19h</span>
-          </p>
+        <div className={`${s.barraInner} ${s.pill}`}>
           <Contador />
-          <a href="#participar" className={s.barraCta}>
-            Quero participar
-          </a>
         </div>
       </div>
 
@@ -180,15 +114,35 @@ export default function SuperLivePage() {
           <div className={s.container}>
             <div className={s.heroGrid}>
               <div className={s.heroTexto}>
-                <Image src={logo} alt="ARCK1PRO" className={s.logo} loading="eager" sizes="140px" />
+                <div className={s.lockup}>
+                  <Image
+                    src="/superlive/amaan-branco.png"
+                    alt="Amaan Incorporadora"
+                    width={1410}
+                    height={352}
+                    className={s.lockupAmaan}
+                    loading="eager"
+                    sizes="170px"
+                  />
+                  <span className={s.lockupE} aria-hidden>
+                    &amp;
+                  </span>
+                  <Image src={logo} alt="ARCK1PRO" className={s.lockupArck} loading="eager" sizes="120px" />
+                </div>
                 <p className={s.eyebrow}>
                   <span>Ao vivo</span>
                   <span>Online</span>
                   <span>Gratuita</span>
                 </p>
                 <h1 className={s.h1}>
-                  O dinheiro grande do imobiliário não está no aluguel. Está na{" "}
-                  <em>incorporação.</em>
+                  <span className={s.h1Marca}>
+                    <span className={`${s.pulso} ${s.h1Pulso}`} aria-hidden />
+                    SUPER LIVE ARI:
+                  </span>{" "}
+                  <span className={s.h1Resto}>
+                    O dinheiro grande do imobiliário não está no aluguel. Está na{" "}
+                    <em>incorporação.</em>
+                  </span>
                 </h1>
                 <p className={s.lead}>
                   Na <strong>SUPER LIVE ARI</strong>, o Fabrício Pavesi mostra como funciona o ARI, o
@@ -225,73 +179,11 @@ export default function SuperLivePage() {
           </div>
         </section>
 
-        {/* PAUTA */}
-        <section className={s.secao} aria-labelledby="pauta">
-          <div className={s.container}>
-            <p className={s.kicker}>Na live</p>
-            <h2 id="pauta" className={s.h2}>
-              O que você vai ver <em>ao vivo</em>
-            </h2>
-            <ol className={s.pauta}>
-              {PAUTA.map((item) => (
-                <li key={item.n} className={s.pautaItem}>
-                  <span className={s.pautaNum}>{item.n}</span>
-                  <h3>{item.titulo}</h3>
-                  <p>{item.texto}</p>
-                </li>
-              ))}
-            </ol>
-            <div className={s.ctaLinha}>
-              <Cta />
-            </div>
-          </div>
-        </section>
-
-        {/* LADOS + COMO FUNCIONA */}
-        <section className={`${s.secao} ${s.secaoAzul}`} aria-labelledby="lados">
-          <div className={s.container}>
-            <p className={s.kicker}>Antes de investir</p>
-            <h2 id="lados" className={s.h2}>
-              De qual lado você <em>quer estar?</em>
-            </h2>
-            <div className={s.lados}>
-              {LADOS.map((l) => (
-                <div key={l.quem} className={l.destaque ? s.ladoDestaque : s.lado}>
-                  <p className={s.ladoQuem}>{l.quem}</p>
-                  <p className={s.ladoTexto}>{l.texto}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className={s.ari}>
-              <div className={s.ariMarca}>
-                <span className={s.ariSigla}>ARI</span>
-                <span className={s.ariNome}>Ativo de Renda Imobiliária</span>
-              </div>
-              <ol className={s.passos}>
-                {PASSOS.map((p, i) => (
-                  <li key={p.titulo} className={s.passo}>
-                    <span className={s.passoNum}>{i + 1}</span>
-                    <div>
-                      <h3>{p.titulo}</h3>
-                      <p>{p.texto}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className={s.ctaLinha}>
-              <Cta />
-            </div>
-          </div>
-        </section>
-
         {/* DEPOIMENTOS */}
         <section className={s.secao} aria-labelledby="depoimentos">
           <div className={s.container}>
             <div className={s.depoTopo}>
               <div>
-                <p className={s.kicker}>Quem já está do lado de lá</p>
                 <h2 id="depoimentos" className={s.h2}>
                   Investidores que vieram ver <em>de perto</em>
                 </h2>
@@ -307,41 +199,66 @@ export default function SuperLivePage() {
           </div>
         </section>
 
+        {/* PAUTA */}
+        <section className={s.secao}>
+          <div className={s.container}>
+            <p className={s.sintese}>
+              No evento, você vai ver como seu dinheiro pode ser aplicado em{" "}
+              <span className={s.sinteseDestaque}>incorporações de alto padrão</span>, sem comprar
+              nenhum imóvel. Do banco à incorporação, com suas dúvidas respondidas ao vivo.
+            </p>
+            <div className={s.ctaLinha}>
+              <Cta />
+            </div>
+          </div>
+        </section>
+
+        {/* LADOS + COMO FUNCIONA */}
+        <section className={`${s.secao} ${s.secaoAzul}`} aria-labelledby="lados">
+          <div className={s.container}>
+            <h2 id="lados" className={s.h2}>
+              De qual lado você <em>quer estar?</em>
+            </h2>
+            <div className={s.lados}>
+              {LADOS.map((l) => (
+                <div key={l.quem} className={l.destaque ? s.ladoDestaque : s.lado}>
+                  <p className={s.ladoQuem}>{l.quem}</p>
+                  <p className={s.ladoTexto}>{l.texto}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className={s.ctaLinha}>
+              <Cta />
+            </div>
+          </div>
+        </section>
+
         {/* APRESENTADOR */}
         <section className={`${s.secao} ${s.secaoAzul}`} aria-labelledby="quem">
           <div className={s.container}>
             <div className={s.host}>
               <div>
-                <p className={s.kicker}>Quem apresenta</p>
-                <h2 id="quem" className={s.h2}>
-                  Fabrício <em>Pavesi</em>
+                <h2 id="quem" className={s.hostNome}>
+                  Fabhrício <em>Pavesi</em>
                 </h2>
+                <div className={s.hostFoto}>
+                  <Image
+                    src={fotoFabricio}
+                    alt="Fabrício Pavesi"
+                    fill
+                    sizes="(max-width: 900px) 92vw, 420px"
+                    className={s.hostImg}
+                  />
+                </div>
                 <p className={s.hostTexto}>
-                  Fundador da ARCK1PRO, hub de estruturação de incorporações de alto padrão em Porto
-                  Belo, no litoral catarinense. Na SUPER LIVE ARI ele abre como o ARI funciona por
-                  dentro: de onde vem o resultado, como fica o contrato e o que acontece em cada
-                  etapa da incorporação.
+                  Fundador da ARCK1PRO, com mais de 20 anos de atuação no mercado imobiliário e mais de
+                  350 empreendimentos estruturados no litoral catarinense. Na SUPER LIVE ARI ele abre
+                  como o ARI funciona por dentro: de onde vem o resultado, como fica o contrato e o que
+                  acontece em cada etapa da incorporação.
                 </p>
                 <Cta />
               </div>
-              <dl className={s.hostDados}>
-                <div>
-                  <dt>Desde</dt>
-                  <dd>2004</dd>
-                </div>
-                <div>
-                  <dt>Sede</dt>
-                  <dd>Porto Belo, SC</dd>
-                </div>
-                <div>
-                  <dt>Formato</dt>
-                  <dd>100% online</dd>
-                </div>
-                <div>
-                  <dt>Investimento</dt>
-                  <dd>Gratuita</dd>
-                </div>
-              </dl>
             </div>
           </div>
         </section>
@@ -352,25 +269,19 @@ export default function SuperLivePage() {
           <div className={s.container}>
             <div className={s.finalGrid}>
               <div>
-                <p className={s.kicker}>Próxima segunda, 19h</p>
                 <h2 id="inscricao" className={s.h2}>
                   Garanta a sua vaga na <em>SUPER LIVE ARI</em>
                 </h2>
                 <p className={s.finalTexto}>A live começa em</p>
-                <Contador variante="grande" />
-                <div className={s.faq}>
-                  {FAQ.map((f) => (
-                    <details key={f.p} className={s.faqItem}>
-                      <summary>{f.p}</summary>
-                      <p>{f.r}</p>
-                    </details>
-                  ))}
+                <div className={`${s.finalContador} ${s.pill}`}>
+                  <Contador />
                 </div>
               </div>
               <div className={s.formCaixa}>
-                <p className={s.formTitulo}>Quero participar</p>
-                <p className={s.formSub}>Inscrição gratuita. Leva 20 segundos.</p>
-                <Inscricao />
+                <p className={s.formTitulo}>
+                  Em <span className={s.numDez}>10 segundos</span> você garante acesso ao <span className={s.negrito}>evento</span>.
+                </p>
+                <Cta grande />
               </div>
             </div>
           </div>

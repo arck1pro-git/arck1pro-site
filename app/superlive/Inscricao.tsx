@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LEADS_WEBHOOK_URL } from "@/lib/webhook";
+import { rastrear } from "@/lib/rastreio";
 import s from "./superlive.module.css";
 
 // Mesmo webhook do SprintHub dos outros formulários do site. O campo `tipo`
@@ -49,6 +50,7 @@ export default function Inscricao() {
     }
     setEnviando(false);
     setOk(true);
+    rastrear({ nome: "lead", pagina: window.location.pathname });
   }
 
   if (ok) {
@@ -74,6 +76,10 @@ export default function Inscricao() {
         <input name="nome" required autoComplete="name" placeholder="Como podemos te chamar?" />
       </label>
       <label className={s.campo}>
+        <span>E-mail</span>
+        <input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" />
+      </label>
+      <label className={s.campo}>
         <span>WhatsApp</span>
         <input
           name="whatsapp"
@@ -87,10 +93,6 @@ export default function Inscricao() {
           title="DDD + número"
         />
       </label>
-      <label className={s.campo}>
-        <span>E-mail</span>
-        <input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" />
-      </label>
       <button type="submit" className={s.ctaGrande} disabled={enviando}>
         {enviando ? "Enviando…" : "Quero participar"}
         <Seta />
@@ -103,7 +105,8 @@ export default function Inscricao() {
 function Seta() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M5 12h14M13 6l6 6-6 6" />
+      <path d="M7 7h10v10" />
+      <path d="M7 17 17 7" />
     </svg>
   );
 }

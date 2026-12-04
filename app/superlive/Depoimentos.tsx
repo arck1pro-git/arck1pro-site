@@ -71,10 +71,6 @@ export default function Depoimentos({ itens }: { itens: Depoimento[] }) {
             </div>
             <blockquote className={s.depoTexto}>
               <p>“{d.frase}”</p>
-              <footer>
-                <strong>{d.nome}</strong>
-                <span>{d.contexto}</span>
-              </footer>
             </blockquote>
           </li>
         ))}
