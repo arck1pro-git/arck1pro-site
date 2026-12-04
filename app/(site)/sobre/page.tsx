@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
-import RouteHero from '../components/RouteHero'
+import RouteHero from '@/app/components/RouteHero'
 import { ArrowUpRight } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'

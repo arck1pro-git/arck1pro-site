@@ -3,12 +3,6 @@ import { Inter, Playfair_Display, Poppins } from "next/font/google";
 import "./globals.css";
 import { OG_IMAGE, SITE_URL, jsonLdString } from "@/lib/site";
 import { entidadesJsonLd } from "@/lib/empresa";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import SmoothScroller from "./components/SmoothScroller";
-import RevealObserver from "./components/RevealObserver";
-import WhatsappFloat from "./components/WhatsappFloat";
-import CookieConsent from "./components/CookieConsent";
 
 // Inter é variável: não precisa listar weight, vem com o eixo inteiro (o site
 // usa de 300 a 700).
@@ -126,13 +120,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd) }}
         />
-        <SmoothScroller />
-        <RevealObserver />
-        <Header />
         {children}
-        <Footer />
-        <WhatsappFloat />
-        <CookieConsent />
       </body>
     </html>
   );

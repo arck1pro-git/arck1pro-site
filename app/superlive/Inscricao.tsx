@@ -1,0 +1,109 @@
+"use client";
+
+import { useState } from "react";
+import { LEADS_WEBHOOK_URL } from "@/lib/webhook";
+import s from "./superlive.module.css";
+
+// Mesmo webhook do SprintHub dos outros formulários do site. O campo `tipo`
+// identifica a origem do lead no CRM; as UTMs do anúncio vêm da URL.
+const UTMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"];
+
+function mascaraTelefone(v: string) {
+  const d = v.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+export default function Inscricao() {
+  const [enviando, setEnviando] = useState(false);
+  const [ok, setOk] = useState(false);
+  const [telefone, setTelefone] = useState("");
+
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const dados = new FormData(e.currentTarget);
+    setEnviando(true);
+
+    const url = new URL(LEADS_WEBHOOK_URL);
+    url.searchParams.set("tipo", "SUPER LIVE ARI");
+    url.searchParams.set("nome", String(dados.get("nome") ?? "").trim());
+    url.searchParams.set("email", String(dados.get("email") ?? "").trim());
+    url.searchParams.set("whatsapp", telefone.replace(/\D/g, ""));
+    url.searchParams.set("estado", "");
+    url.searchParams.set("cidade", "");
+    url.searchParams.set("investe", "");
+    url.searchParams.set("valor", "");
+    url.searchParams.set("origem", "superlive");
+    const params = new URLSearchParams(window.location.search);
+    UTMS.forEach((k) => {
+      const v = params.get(k);
+      if (v) url.searchParams.set(k, v);
+    });
+
+    try {
+      await fetch(url.toString(), { method: "POST", mode: "no-cors" });
+    } catch {
+      // no-cors não deixa ler a resposta; a falha de rede não bloqueia a
+      // confirmação, como nos outros formulários do site.
+    }
+    setEnviando(false);
+    setOk(true);
+  }
+
+  if (ok) {
+    return (
+      <div className={s.formOk} role="status">
+        <span className={s.formOkIcone} aria-hidden>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+        <p className={s.formOkTitulo}>Vaga garantida.</p>
+        <p className={s.formOkTexto}>
+          O link da SUPER LIVE ARI chega pelo WhatsApp que você informou. Até segunda, às 19h.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form className={s.form} onSubmit={enviar}>
+      <label className={s.campo}>
+        <span>Seu nome</span>
+        <input name="nome" required autoComplete="name" placeholder="Como podemos te chamar?" />
+      </label>
+      <label className={s.campo}>
+        <span>WhatsApp</span>
+        <input
+          name="whatsapp"
+          required
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder="(47) 99999-9999"
+          value={telefone}
+          onChange={(e) => setTelefone(mascaraTelefone(e.target.value))}
+          pattern="\(\d{2}\) \d{4,5}-\d{4}"
+          title="DDD + número"
+        />
+      </label>
+      <label className={s.campo}>
+        <span>E-mail</span>
+        <input name="email" type="email" required autoComplete="email" placeholder="voce@email.com" />
+      </label>
+      <button type="submit" className={s.ctaGrande} disabled={enviando}>
+        {enviando ? "Enviando…" : "Quero participar"}
+        <Seta />
+      </button>
+      <p className={s.formNota}>Gratuito. Seus dados ficam só com a ARCK1PRO.</p>
+    </form>
+  );
+}
+
+function Seta() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}

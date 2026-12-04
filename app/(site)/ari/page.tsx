@@ -3,7 +3,7 @@ import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import AriFaq from './AriFaq'
 import AriSimulador from './AriSimulador'
-import RouteHero from '../components/RouteHero'
+import RouteHero from '@/app/components/RouteHero'
 import { ArrowUpRight } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'

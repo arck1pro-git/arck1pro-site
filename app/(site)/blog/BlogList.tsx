@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
-import PostCard, { type PostCardData } from '../components/PostCard'
+import PostCard, { type PostCardData } from '@/app/components/PostCard'
 import { BLOG_PER_PAGE, blogPageHref } from './paginacao'
 
 export type BlogCard = PostCardData & {

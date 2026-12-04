@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import HeroSection from "./components/home/HeroSection";
-import BlogSection from "./components/home/BlogSection";
-import PilaresSection from './components/home/PilaresSection'
-import PeopleSection from "./components/home/PeopleSection";
+import HeroSection from "@/app/components/home/HeroSection";
+import BlogSection from "@/app/components/home/BlogSection";
+import PilaresSection from '@/app/components/home/PilaresSection'
+import PeopleSection from "@/app/components/home/PeopleSection";
 
 // O branco do <main> é o que aparece nos cantos que o rounded-b-4xl da hero
 // recorta. Não dá para deixar por conta do <body>, que é navy (layout.tsx), nem

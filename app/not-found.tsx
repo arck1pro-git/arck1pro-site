@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import RouteHero from './components/RouteHero'
+import SiteLayout from './(site)/layout'
 import { GUIAS, GUIA_SLUGS } from '@/lib/guias'
 
 // 404 da marca, em português. A página padrão do Next saía em inglês, com dois
@@ -21,7 +22,10 @@ const CAMINHOS = [
 ]
 
 export default function NotFound() {
+  // O 404 fica na raiz do app, fora do route group (site), então traz a
+  // moldura do site (header, rodapé) por conta própria.
   return (
+    <SiteLayout>
     <main
       style={{
         marginTop: 'calc(var(--header-h) * -1)',
@@ -71,5 +75,6 @@ export default function NotFound() {
         </nav>
       </section>
     </main>
+    </SiteLayout>
   )
 }

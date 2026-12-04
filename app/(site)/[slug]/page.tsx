@@ -12,7 +12,7 @@ import {
   getComparativo,
 } from '@/lib/comparativos'
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
-import AriFaq from '@/app/ari/AriFaq'
+import AriFaq from '@/app/(site)/ari/AriFaq'
 import { comparativoFaqs } from '@/lib/comparativos-faq'
 import { SITE_URL, absoluteUrl, jsonLdString } from '@/lib/site'
 import { planejarLinks } from '@/lib/links-paginas'

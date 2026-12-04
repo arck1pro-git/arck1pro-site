@@ -3,8 +3,8 @@ import { pageMetadata } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import { BLOG } from '@/lib/links-paginas'
-import footerImg from '../../public/footer.jpg'
-import RouteHero from '../components/RouteHero'
+import footerImg from '@/public/footer.jpg'
+import RouteHero from '@/app/components/RouteHero'
 import { ArrowUpRight } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'

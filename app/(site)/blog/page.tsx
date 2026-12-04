@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { pageMetadata } from '@/lib/seo'
 import { getAllPosts, postImage, postSlug, type Post } from '@/lib/airticles'
 import BlogList from './BlogList'
-import RouteHero from '../components/RouteHero'
+import RouteHero from '@/app/components/RouteHero'
 import { BLOG_PER_PAGE, blogPageHref, parsePagina } from './paginacao'
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 
