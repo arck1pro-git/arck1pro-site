@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { LEADS_WEBHOOK_URL } from "@/lib/webhook";
-import { rastrear } from "@/lib/rastreio";
+import { PIXEL_META_ID, rastrear } from "@/lib/rastreio";
 import s from "./superlive.module.css";
 
 // Mesmo webhook do SprintHub dos outros formulários do site. O campo `tipo`
@@ -47,6 +47,34 @@ export default function Inscricao() {
     } catch {
       // no-cors não deixa ler a resposta; a falha de rede não bloqueia a
       // confirmação, como nos outros formulários do site.
+    }
+
+    // CRM SUPERLIVEARI: a rota do próprio site repassa ao webhook com o segredo.
+    const cookie = (nome: string) =>
+      document.cookie.split("; ").find((c) => c.startsWith(`${nome}=`))?.split("=")[1] ?? "";
+    try {
+      await fetch("/api/superlive-lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          nome: String(dados.get("nome") ?? "").trim(),
+          email: String(dados.get("email") ?? "").trim(),
+          whatsapp: telefone,
+          utm_source: params.get("utm_source") ?? "",
+          utm_medium: params.get("utm_medium") ?? "",
+          utm_campaign: params.get("utm_campaign") ?? "",
+          utm_content: params.get("utm_content") ?? "",
+          utm_term: params.get("utm_term") ?? "",
+          utm_id: params.get("utm_id") ?? "",
+          pixel_id: PIXEL_META_ID,
+          fbclid: params.get("fbclid") ?? "",
+          fbc: decodeURIComponent(cookie("_fbc")),
+          fbp: decodeURIComponent(cookie("_fbp")),
+        }),
+      });
+    } catch {
+      // Falha no CRM não bloqueia a confirmação para quem se inscreveu.
     }
     setEnviando(false);
     setOk(true);
