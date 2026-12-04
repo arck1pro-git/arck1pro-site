@@ -30,10 +30,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Aviso que acompanha toda chamada para o ARI.
-const AVISO_REGULATORIO =
-  "O ARI é um produto de investimento estruturado e o acesso depende de qualificação prévia do investidor. Este conteúdo é informativo e não constitui oferta pública de valores mobiliários.";
-
 const DEPOIMENTOS: Depoimento[] = [
   {
     id: "douglas",
@@ -112,23 +108,23 @@ export default function SuperLivePage() {
         <section className={s.hero}>
           <div className={s.heroBrilho} aria-hidden />
           <div className={s.container}>
+            <div className={s.lockup}>
+              <Image
+                src="/superlive/amaan-branco.png"
+                alt="Amaan Incorporadora"
+                width={1410}
+                height={352}
+                className={s.lockupAmaan}
+                loading="eager"
+                sizes="170px"
+              />
+              <span className={s.lockupE} aria-hidden>
+                &amp;
+              </span>
+              <Image src={logo} alt="ARCK1PRO" className={s.lockupArck} loading="eager" sizes="120px" />
+            </div>
             <div className={s.heroGrid}>
               <div className={s.heroTexto}>
-                <div className={s.lockup}>
-                  <Image
-                    src="/superlive/amaan-branco.png"
-                    alt="Amaan Incorporadora"
-                    width={1410}
-                    height={352}
-                    className={s.lockupAmaan}
-                    loading="eager"
-                    sizes="170px"
-                  />
-                  <span className={s.lockupE} aria-hidden>
-                    &amp;
-                  </span>
-                  <Image src={logo} alt="ARCK1PRO" className={s.lockupArck} loading="eager" sizes="120px" />
-                </div>
                 <p className={s.eyebrow}>
                   <span>Ao vivo</span>
                   <span>Online</span>
@@ -144,11 +140,6 @@ export default function SuperLivePage() {
                     <em>incorporação.</em>
                   </span>
                 </h1>
-                <p className={s.lead}>
-                  Na <strong>SUPER LIVE ARI</strong>, o Fabrício Pavesi mostra como funciona o ARI, o
-                  Ativo de Renda Imobiliária: você entra como sócio de incorporações no litoral de
-                  Santa Catarina e participa do resultado, sem comprar nenhum imóvel.
-                </p>
                 <div className={s.heroAcoes}>
                   <Cta grande />
                   <p className={s.heroQuando}>
@@ -216,7 +207,7 @@ export default function SuperLivePage() {
         {/* LADOS + COMO FUNCIONA */}
         <section className={`${s.secao} ${s.secaoAzul}`} aria-labelledby="lados">
           <div className={s.container}>
-            <h2 id="lados" className={s.h2}>
+            <h2 id="lados" className={`${s.h2} ${s.h2Centro}`}>
               De qual lado você <em>quer estar?</em>
             </h2>
             <div className={s.lados}>
@@ -287,16 +278,6 @@ export default function SuperLivePage() {
           </div>
         </section>
       </main>
-
-      <footer className={s.rodape}>
-        <div className={s.container}>
-          <Image src={logo} alt="ARCK1PRO" className={s.logoRodape} sizes="120px" />
-          <p className={s.aviso}>{AVISO_REGULATORIO}</p>
-          <p className={s.aviso}>
-            Lucro projetado não é garantia de retorno. © {new Date().getFullYear()} ARCK1PRO · Porto Belo, SC
-          </p>
-        </div>
-      </footer>
     </div>
   );
 }

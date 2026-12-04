@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Inscricao from "./Inscricao";
 import s from "./superlive.module.css";
 
 // Botão "Quero participar": abre o pop-up com o formulário de inscrição.
+// O pop-up vai direto para o <body> (portal): assim nenhuma seção com
+// isolation/transform prende o z-index dele, e ele fica acima de tudo.
 export default function Participar({
   children,
   className,
@@ -34,7 +37,8 @@ export default function Participar({
         {children}
       </button>
 
-      {aberto && (
+      {aberto &&
+        createPortal(
         <div className={s.modalFundo} onClick={() => setAberto(false)}>
           <div
             role="dialog"
@@ -54,11 +58,11 @@ export default function Participar({
             <p id="modal-inscricao-titulo" className={s.formTitulo}>
               Quero participar
             </p>
-            <p className={s.formSub}>Inscrição gratuita. Leva 20 segundos.</p>
             <Inscricao />
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }

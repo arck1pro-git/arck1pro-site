@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LEADS_WEBHOOK_URL } from "@/lib/webhook";
 import { PIXEL_META_ID, rastrear } from "@/lib/rastreio";
@@ -17,6 +18,7 @@ function mascaraTelefone(v: string) {
 }
 
 export default function Inscricao() {
+  const router = useRouter();
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
   const [telefone, setTelefone] = useState("");
@@ -79,6 +81,8 @@ export default function Inscricao() {
     setEnviando(false);
     setOk(true);
     rastrear({ nome: "lead", pagina: window.location.pathname });
+    // Depois do envio, segue para a página de obrigado com o convite da comunidade.
+    router.push("/superlive/obrigado");
   }
 
   if (ok) {
@@ -125,7 +129,6 @@ export default function Inscricao() {
         {enviando ? "Enviando…" : "Quero participar"}
         <Seta />
       </button>
-      <p className={s.formNota}>Gratuito. Seus dados ficam só com a ARCK1PRO.</p>
     </form>
   );
 }
