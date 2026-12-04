@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 
 // Envia o lead da SUPER LIVE ARI ao CRM (webhook SUPERLIVEARI).
-// A URL, com o segredo, fica na variável de ambiente SUPERLIVEARI_WEBHOOK_URL
-// e nunca vai ao navegador: o formulário chama esta rota no mesmo domínio.
+// A URL fica aqui no servidor e nunca vai ao navegador: o formulário chama
+// esta rota no mesmo domínio. A variável SUPERLIVEARI_WEBHOOK_URL, se existir,
+// tem prioridade.
+const WEBHOOK_SUPERLIVEARI =
+  "https://amaanoffice.amaan.com.br/api/webhooks/superliveari-246446?secret=e5237741984b8f636dccde8502c8ee92ab2c66e42d61ebb8d4b83edb684ee4a2";
+
 export const dynamic = "force-dynamic";
 
 const CAMPOS_EXTRAS = [
@@ -20,10 +24,7 @@ const CAMPOS_EXTRAS = [
 ] as const;
 
 export async function POST(req: Request) {
-  const destino = process.env.SUPERLIVEARI_WEBHOOK_URL;
-  if (!destino) {
-    return NextResponse.json({ ok: false }, { status: 503 });
-  }
+  const destino = process.env.SUPERLIVEARI_WEBHOOK_URL || WEBHOOK_SUPERLIVEARI;
 
   let dados: Record<string, unknown>;
   try {
