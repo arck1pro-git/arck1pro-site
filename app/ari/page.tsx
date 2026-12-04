@@ -9,6 +9,7 @@ import { WHATSAPP_URL } from "@/lib/contato";
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 import { jsonLdString } from '@/lib/site'
 import { produtoAriJsonLd } from '@/lib/empresa'
+import { BLOG } from '@/lib/links-paginas'
 import { ARI_FAQS as faqs, ARI_METRICAS as metrics, ARI_PROTECOES as protecoes } from '@/lib/ari-conteudo'
 
 export const metadata: Metadata = pageMetadata({
@@ -99,18 +100,18 @@ export default function AriPage() {
               </h2>
               <div className="font-sans text-base leading-[1.85] text-navy mt-8">
                 <p className="mb-5">
-                  No ARI, Ativo de Renda Imobiliária, você entra como sócio participante de um
-                  empreendimento no litoral de Santa Catarina e recebe retorno prefixado proporcional
+                  No ARI, <Link href={BLOG.ari} className="link-texto">Ativo de Renda Imobiliária</Link>, você entra como sócio participante de um
+                  empreendimento no <Link href={"/portobelo"} className="link-texto">litoral de Santa Catarina</Link> e recebe retorno prefixado proporcional
                   à performance do projeto. Você participa do resultado e também do processo de
                   geração de valor, com previsibilidade e alinhamento direto com quem executa a obra.
                 </p>
                 <p className="mb-5">
-                  O ARI é capital direto com lastro real. Cada participação é garantida por 200% do
-                  valor investido em unidades imobiliárias registradas em cartório, uma proteção que
+                  O ARI é capital direto com <Link href={BLOG.garantiaReal} className="link-texto">lastro real</Link>. Cada participação é garantida por 200% do
+                  valor investido em unidades imobiliárias registradas em cartório, <Link href={"/ari-e-confiavel"} className="link-texto">uma proteção</Link> que
                   um CRI, FII ou debênture dificilmente oferece da mesma forma.
                 </p>
                 <p className="m-0">
-                  O rendimento de 1,5% a 3% ao mês é isento de Imposto de Renda pelo enquadramento
+                  O rendimento de 1,5% a 3% ao mês é <Link href={"/investimento-isento-de-imposto-de-renda"} className="link-texto">isento de Imposto de Renda</Link> pelo enquadramento
                   legal da estrutura. O valor declarado já é o rendimento líquido.
                 </p>
               </div>
@@ -250,7 +251,7 @@ export default function AriPage() {
               </div>
               <div className="lg:col-span-5 lg:order-1 font-sans" style={{ fontSize: 'var(--fs-15)', lineHeight: 1.8, color: 'var(--text-muted)' }}>
                 <p style={{ margin: 0 }}>
-                  O investidor que compreendeu o litoral catarinense uma década atrás colheu
+                  O investidor que compreendeu o <Link href={BLOG.litoral} className="link-texto">litoral catarinense</Link> uma década atrás colheu
                   resultados bem acima da média do mercado financeiro. O ARI estrutura exatamente essa
                   exposição, com previsibilidade de retorno e proteção real do capital.
                 </p>

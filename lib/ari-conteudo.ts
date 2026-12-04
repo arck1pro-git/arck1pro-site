@@ -31,6 +31,17 @@ export const ARI_PROTECOES = [
 
 export const ARI_FAQS: { q: string; a: string }[] = [
   {
+    // Busca "o que é ari" aparece no Search Console com a /ari na posição 20 e
+    // o artigo do blog na 6: a página do produto precisa da resposta direta.
+    q: 'O que é o ARI?',
+    a: 'O ARI (Ativo de Renda Imobiliária) é o instrumento de investimento criado pela ARCK1PRO para financiar a fase de estruturação de empreendimentos de alto padrão no litoral catarinense. O investidor entra como sócio participante de uma Sociedade em Conta de Participação (SCP), com aporte mínimo de R$ 50.000, prazos de 18, 24 ou 36 meses, recebimento mensal ou no vencimento e garantia de 200% em unidades registradas em cartório.',
+  },
+  {
+    // "quanto rende" e "isso é confiável" chegam pelo Google na /ari e na home.
+    q: 'Quanto rende o ARI?',
+    a: 'O retorno estimado do ARI vai de 1,5% a 3% ao mês, conforme a faixa de aporte, o prazo de 18, 24 ou 36 meses e a forma de recebimento, mensal ou no vencimento. O rendimento é isento de Imposto de Renda, então o valor declarado já é o líquido. A taxa de cada participação é definida em contrato.',
+  },
+  {
     q: 'Qualquer pessoa pode investir?',
     a: 'Não. O ARI opera por seleção: somente investidores qualificados e criteriosamente selecionados poderão participar. Para cada nova incorporação formamos um grupo restrito de 8 a 17 investidores, o que preserva a governança da operação e o alinhamento entre os sócios. Por isso o acesso acontece mediante qualificação. Você preenche seus dados, nossa equipe avalia o seu perfil e havendo aderência, apresenta as operações abertas.',
   },

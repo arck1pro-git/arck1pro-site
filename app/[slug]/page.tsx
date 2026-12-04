@@ -15,6 +15,8 @@ import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 import AriFaq from '@/app/ari/AriFaq'
 import { comparativoFaqs } from '@/lib/comparativos-faq'
 import { SITE_URL, absoluteUrl, jsonLdString } from '@/lib/site'
+import { planejarLinks } from '@/lib/links-paginas'
+import TextoLinkado from '@/app/components/TextoLinkado'
 
 // As 10 rotas saem prerenderizadas no build a partir do próprio módulo de dados.
 // dynamicParams = false para um slug inventado cair em 404 em vez de tentar
@@ -65,6 +67,11 @@ export default async function ComparativoPage({
   // seção diz isso com todas as letras, para o recorte ficar explícito ao leitor.
   const criterios = DIMENSOES.filter((d) => c.vantagem[d] === 'ari')
   const faqs = comparativoFaqs(c)
+  // Um plano para a página inteira: dissertação e depois os cards do fecho.
+  const links = planejarLinks(
+    [...c.dissertacao.paragrafos, ...c.porqueGanha.map((p) => p.texto)],
+    `/${c.slug}`,
+  )
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -193,7 +200,7 @@ export default async function ComparativoPage({
             >
               {c.dissertacao.paragrafos.map((p, i) => (
                 <p key={i} style={{ margin: i === 0 ? 0 : 'var(--s-5) 0 0' }}>
-                  {p}
+                  <TextoLinkado texto={p} link={links[i]} />
                 </p>
               ))}
             </div>
@@ -259,7 +266,7 @@ export default async function ComparativoPage({
                   className="font-sans text-cream"
                   style={{ fontSize: 'var(--fs-14)', lineHeight: 1.7, margin: 0, opacity: 0.75 }}
                 >
-                  {p.texto}
+                  <TextoLinkado texto={p.texto} link={links[c.dissertacao.paragrafos.length + i]} />
                 </p>
               </div>
             ))}

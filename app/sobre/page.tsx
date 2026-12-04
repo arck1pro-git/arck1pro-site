@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 import { EMPRESA, FUNDADORES, dataBR } from '@/lib/empresa'
+import { BLOG } from '@/lib/links-paginas'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Sobre a ARCK1PRO: Método, Ecossistema e Governança',
@@ -253,8 +254,8 @@ export default function SobrePage() {
                     contratava.
                   </p>
                   <p style={{ margin: 0 }}>
-                    Com a especialização em incorporação imobiliária, passou a orientar incorporadores
-                    de todo o Brasil interessados em atuar no litoral de Santa Catarina. A ARCK1PRO
+                    Com a especialização em <Link href={BLOG.incorporacao} className="link-texto">incorporação imobiliária</Link>, passou a orientar incorporadores
+                    de todo o Brasil interessados em atuar no <Link href={"/portobelo"} className="link-texto">litoral de Santa Catarina</Link>. A ARCK1PRO
                     começou como escritório de projetos e logo se tornou consultoria estratégica para
                     quem queria crescer na região.
                   </p>

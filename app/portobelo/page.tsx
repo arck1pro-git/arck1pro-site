@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import Image from 'next/image'
+import Link from 'next/link'
+import { BLOG } from '@/lib/links-paginas'
 import footerImg from '../../public/footer.jpg'
 import RouteHero from '../components/RouteHero'
 import { ArrowUpRight } from "lucide-react";
@@ -8,9 +10,11 @@ import { WHATSAPP_URL } from "@/lib/contato";
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Porto Belo: Epicentro da Costa Esmeralda · ARCK1PRO',
+  // Título com a intenção de busca (investir em Porto Belo), e não o slogan da
+  // página: o H1 e o visual continuam os mesmos.
+  title: 'Investir em Porto Belo SC: valorização e dados · ARCK1PRO',
   description:
-    'Por que Porto Belo concentra a maior assimetria entre demanda e oferta de alto padrão no litoral catarinense. Tese, dados e estruturação ARCK1PRO.',
+    'Investir em imóveis em Porto Belo: valorização acima de 300% em cinco anos, liderança do Brasil em VGV lançado em 2024 e a tese da ARCK1PRO para o alto padrão.',
   ogDescription:
     'A tese, os dados e a estruturação por trás do mercado de alto padrão de Porto Belo e da Costa Esmeralda.',
   path: '/portobelo',
@@ -281,7 +285,7 @@ export default function PortoBeloPage() {
                   style={{ fontSize: 'var(--fs-16)', lineHeight: 1.85, color: 'var(--text)', marginTop: 'var(--s-5)' }}
                 >
                   <p style={{ margin: '0 0 var(--s-5)' }}>
-                    O comprador do litoral catarinense mudou. Famílias do Sul e do Centro-Oeste passaram a
+                    O comprador do <Link href={BLOG.litoral} className="link-texto">litoral catarinense</Link> mudou. Famílias do Sul e do Centro-Oeste passaram a
                     viver aqui o ano inteiro, não só na temporada. Têm renda mais alta, dependem menos de
                     financiamento e fecham negócio com mais rapidez.
                   </p>
@@ -302,8 +306,8 @@ export default function PortoBeloPage() {
                   className="font-sans"
                   style={{ fontSize: 'var(--fs-16)', lineHeight: 1.85, color: 'var(--text)', margin: 'var(--s-5) 0 0' }}
                 >
-                  Em vinte anos, o litoral catarinense se transformou num corredor contínuo de
-                  valorização, de Florianópolis ao norte. As cidades desse eixo, até Piçarras,
+                  Em vinte anos, o litoral catarinense se transformou num <Link href={BLOG.portoBeloOuBC} className="link-texto">corredor contínuo de
+                  valorização</Link>, de Florianópolis ao norte. As cidades desse eixo, até Piçarras,
                   amadurecem no mesmo padrão, com três a cinco anos de diferença entre uma e outra.
                   Entender esse ritmo é saber em que ponto cada cidade está dentro do ciclo de valorização.
                 </p>
@@ -729,7 +733,7 @@ export default function PortoBeloPage() {
               className="font-sans"
               style={{ fontSize: 'var(--fs-16)', lineHeight: 1.7, color: 'rgba(236,235,231,0.65)', maxWidth: 560, margin: '0 auto var(--s-8)' }}
             >
-              O ARI é o caminho para investir no litoral catarinense com proteção do capital e retorno
+              O <Link href={"/ari"} className="link-texto">ARI</Link> é o caminho para investir no litoral catarinense com proteção do capital e retorno
               garantido em contrato.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--s-3)', justifyContent: 'center' }}>
