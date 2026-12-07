@@ -1,0 +1,163 @@
+/* /sobre no desenho da salte.app: seções brancas e cinza-claro alternadas,
+   cards de 24px sem sombra e uma faixa navy só no fecho. */
+
+/* ---- Fundadores ---- */
+.fundadores {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1024px) {
+  .fundadores { grid-template-columns: 1fr 1fr; }
+}
+.fundadorImg {
+  aspect-ratio: 4 / 3;
+  background: var(--ds-fundo-cinza);
+}
+.fundadorImg img {
+  object-position: center 22%;
+}
+.fundadorCorpo {
+  gap: 16px;
+}
+.fundadorNome {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.fundadorNome p { margin: 0; }
+
+/* ---- Linha do tempo: trilho vertical com nós, como as etapas da home ---- */
+.marcos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 880px;
+}
+.marco {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-bottom: 40px;
+}
+.marco:last-child { padding-bottom: 0; }
+
+/* Fio fino do nó até o próximo marco. */
+.marco:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 26px;
+  bottom: 4px;
+  width: 1px;
+  background: rgba(0, 16, 49, 0.12);
+}
+.no {
+  position: relative;
+  margin-top: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 16, 49, 0.18);
+  background: #ffffff;
+}
+.marco:last-child .no { border-color: var(--brand-gold); }
+.marco:last-child .no::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--brand-gold);
+}
+.marcoCorpo {
+  display: grid;
+  gap: 6px;
+}
+@media (min-width: 768px) {
+  .marcoCorpo {
+    grid-template-columns: 120px minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  .marcoCorpo > :not(.ano) { grid-column: 2; }
+  .ano { grid-row: 1 / span 2; }
+}
+.ano {
+  margin: 0;
+  font-family: var(--ds-titulo);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ds-tinta);
+}
+.marcoTexto { max-width: 62ch; }
+
+/* ---- O que é ---- */
+.oQueE {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .oQueE {
+    grid-template-columns: 5fr 7fr;
+    gap: 80px;
+    align-items: start;
+  }
+}
+.oQueETexto {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---- Missão e visão ---- */
+.missao {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1024px) {
+  .missao { grid-template-columns: 1fr 1fr; }
+}
+.missaoTexto {
+  margin: 0;
+  font-family: var(--ds-titulo);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--ds-tinta);
+}
+
+/* ---- Fecho: faixa cinza-clara de 32px (o rodapé navy logo abaixo já é o bloco escuro) ---- */
+.fecho {
+  padding-top: 0;
+}
+.faixa {
+  border-radius: var(--ds-raio-g);
+  background: var(--ds-fundo-cinza);
+  color: var(--ds-tinta);
+  padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+.faixa h2 { max-width: 22ch; }
+.faixaTexto { color: var(--ds-cinza); }
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Abertura de seção só com título (o .ds-topo empurra o último filho para a
+   direita quando há uma coluna só). */
+.cabeca {
+  max-width: 760px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+
+/* A secundária na mesma altura da primária. */
+.acoes :global(.ds-pill--claro) { height: 48px; padding: 0 24px; font-size: 15px; }

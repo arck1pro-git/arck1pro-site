@@ -1,0 +1,359 @@
+/* =========================================================
+   KIT DE SEÇÕES NO DESENHO DA SALTE.APP
+   =========================================================
+   A base do redesenho do site: superfícies brancas e cinza-claro alternadas,
+   títulos em Plus Jakarta Sans semibold, texto em preto e cinza, cards de
+   24px sem sombra, colunas separadas por linhas finas e botões em pílula.
+   As cores da marca entram só como acento: navy nos botões e no texto forte,
+   dourado nos detalhes. Usado pela home e pelas páginas internas. */
+
+:root {
+  --ds-tinta: #0b0f19;          /* texto forte, quase preto com um fundo navy */
+  --ds-cinza: #4d5363;          /* texto de apoio */
+  --ds-cinza-2: #7a8091;        /* metadados, legendas */
+  --ds-linha: rgba(11, 15, 25, 0.08);
+  --ds-fundo-cinza: #fafafa;
+  --ds-raio: 24px;
+  --ds-raio-g: 32px;
+  --ds-titulo: var(--font-jakarta), var(--font-sans);
+}
+
+/* ---- Seção e contêiner ---- */
+.ds-secao {
+  position: relative;
+  padding: clamp(80px, 9vw, 112px) 20px;
+  background: #ffffff;
+  color: var(--ds-tinta);
+}
+@media (min-width: 640px) {
+  .ds-secao { padding-inline: 32px; }
+}
+.ds-secao--cinza { background: var(--ds-fundo-cinza); }
+.ds-secao--curta { padding-block: clamp(56px, 6vw, 72px); }
+
+.ds-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.ds-container--estreito { max-width: 1120px; }
+
+/* ---- Tipografia ---- */
+.ds-eyebrow {
+  margin: 0 0 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ds-tinta);
+}
+.ds-eyebrow--dourado { color: color-mix(in oklab, var(--brand-gold), var(--brand-navy) 28%); }
+.ds-eyebrow--coluna { padding-left: 24px; }
+@media (max-width: 639px) { .ds-eyebrow--coluna { padding-left: 0; } }
+
+.ds-h1,
+.ds-h2,
+.ds-h3,
+.ds-display {
+  margin: 0;
+  font-family: var(--ds-titulo);
+  font-weight: 600;
+  color: inherit;
+  text-wrap: balance;
+}
+.ds-display {
+  font-size: clamp(44px, 8vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.ds-h1 {
+  font-size: clamp(36px, 5.6vw, 64px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.ds-h2 {
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.ds-h3 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.ds-lead {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ds-cinza);
+}
+.ds-texto {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ds-cinza);
+}
+.ds-meta {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ds-cinza-2);
+}
+
+/* Título à esquerda e apoio à direita, a abertura das seções da salte. */
+.ds-topo {
+  display: grid;
+  gap: 20px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+@media (min-width: 1024px) {
+  .ds-topo {
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: end;
+  }
+  .ds-topo > :last-child { max-width: 420px; justify-self: end; }
+}
+.ds-topo--linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.ds-topo--centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+.ds-topo--centro > :last-child { max-width: 560px; justify-self: auto; }
+
+/* ---- Cards ---- */
+.ds-card {
+  position: relative;
+  border-radius: var(--ds-raio);
+  background: #ffffff;
+  padding: clamp(24px, 3vw, 36px);
+  overflow: hidden;
+}
+.ds-secao:not(.ds-secao--cinza) .ds-card { background: var(--ds-fundo-cinza); }
+.ds-card--midia { padding: 0; display: flex; flex-direction: column; }
+.ds-card__img {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.ds-card__img img { object-fit: cover; transition: transform 0.8s var(--ease-out); }
+.ds-card:hover .ds-card__img img { transform: scale(1.03); }
+.ds-card__corpo { padding: clamp(24px, 3vw, 36px); display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- Colunas separadas por linhas finas ---- */
+.ds-colunas {
+  display: grid;
+  grid-template-columns: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 640px) {
+  .ds-colunas { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .ds-colunas { grid-template-columns: repeat(var(--cols, 4), 1fr); }
+}
+.ds-coluna {
+  position: relative;
+  padding: 28px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* A linha entre colunas some nas pontas, como o fio em degradê da salte. */
+.ds-coluna + .ds-coluna::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--ds-linha), var(--ds-linha) 60%, transparent);
+}
+@media (max-width: 639px) {
+  .ds-coluna { padding-inline: 0; }
+  .ds-coluna + .ds-coluna::before {
+    top: 0; bottom: auto; left: 0; right: 0; width: auto; height: 1px;
+    background: var(--ds-linha);
+  }
+}
+.ds-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ds-tinta);
+  box-shadow: 0 0 0 1px var(--ds-linha), 0 1px 2px rgba(11, 15, 25, 0.04);
+}
+.ds-secao:not(.ds-secao--cinza) .ds-icone { background: var(--ds-fundo-cinza); }
+
+/* ---- Números ---- */
+.ds-numero {
+  font-family: var(--ds-titulo);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ds-tinta);
+}
+.ds-numero small {
+  margin-left: 6px;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Botões em pílula ---- */
+.ds-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-navy);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.ds-pill:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px rgba(0, 16, 49, 0.45); }
+.ds-pill:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
+.ds-pill--branco { background: #ffffff; color: #000; }
+.ds-pill--claro {
+  height: 40px;
+  padding: 0 18px;
+  background: #ffffff;
+  color: var(--ds-tinta);
+  font-size: 14px;
+  box-shadow: 0 0 0 1px var(--ds-linha);
+}
+.ds-pill--claro:hover { box-shadow: 0 0 0 1px rgba(11, 15, 25, 0.2); }
+
+/* ---- Perguntas frequentes ---- */
+.ds-faq {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 1024px) {
+  .ds-faq { grid-template-columns: 4fr 8fr; gap: 64px; }
+}
+.ds-faq__lista { border-top: 1px solid var(--ds-linha); }
+.ds-faq__item { border-bottom: 1px solid var(--ds-linha); }
+.ds-faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ds-tinta);
+}
+.ds-faq__item summary::-webkit-details-marker { display: none; }
+.ds-faq__item summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(var(--ds-cinza-2), var(--ds-cinza-2)) center / 14px 1.5px no-repeat,
+    linear-gradient(var(--ds-cinza-2), var(--ds-cinza-2)) center / 1.5px 14px no-repeat;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.ds-faq__item[open] summary::after { transform: rotate(45deg); }
+.ds-faq__item summary:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 4px; }
+.ds-faq__resposta { padding: 0 40px 24px 0; }
+
+/* ---- Grade de cards de artigo ---- */
+.ds-artigos {
+  display: grid;
+  gap: 32px 20px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .ds-artigos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .ds-artigos { grid-template-columns: repeat(4, 1fr); } }
+.ds-artigo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-decoration: none;
+  color: var(--ds-tinta);
+}
+.ds-artigo__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--ds-raio);
+  overflow: hidden;
+  background: var(--brand-navy);
+}
+.ds-artigo__img > div,
+.ds-artigo__img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.8s var(--ease-out);
+}
+.ds-artigo:hover .ds-artigo__img > div,
+.ds-artigo:hover .ds-artigo__img img { transform: scale(1.04); }
+.ds-artigo__titulo {
+  margin: 0;
+  font-family: var(--ds-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.ds-artigo:hover .ds-artigo__titulo { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ds-artigo:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 6px; border-radius: 8px; }
+
+/* ---- Fecho em pílula de foto, no meio de um título grande ---- */
+.ds-forma {
+  display: inline-block;
+  position: relative;
+  vertical-align: -0.1em;
+  width: 1.5em;
+  height: 0.82em;
+  margin-inline: 0.05em;
+  border-radius: 0.41em;
+  overflow: hidden;
+  background: var(--ds-fundo-cinza);
+}
+.ds-forma img { object-fit: cover; }
+@media (max-width: 400px) { .ds-forma { display: none; } }
+
+/* Itens dos menus do header, sobre a superfície branca. */
+.menu-item { transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
+.menu-item:hover { background: var(--ds-fundo-cinza); color: var(--ds-tinta) !important; }
+.menu-item:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 2px; }

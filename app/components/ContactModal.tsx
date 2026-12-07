@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ContatoForm from './ContatoForm'
 
@@ -29,15 +29,47 @@ export default function ContactModal({
   onClose: () => void
 }) {
   const [mounted, setMounted] = useState(false)
+  const painelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
+  // Foco: entra no painel ao abrir e volta para quem abriu ao fechar. Efeito
+  // separado do de baixo de propósito: aquele depende do onClose, que chega
+  // como arrow function nova a cada render do pai e o faria rodar de novo,
+  // puxando o foco de volta para o painel no meio do preenchimento.
+  useEffect(() => {
+    if (!open || !role || !mounted) return
+    const anterior = document.activeElement as HTMLElement | null
+    // O painel, e não o primeiro campo: no celular focar o input abriria o
+    // teclado por cima do formulário antes de a pessoa ler o título.
+    painelRef.current?.focus({ preventScroll: true })
+    return () => anterior?.focus?.({ preventScroll: true })
+  }, [open, role, mounted])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
+      // Prende o Tab dentro do painel: sem isso o foco escaparia para a
+      // página atrás do véu, que continua no DOM.
+      if (e.key === 'Tab' && painelRef.current) {
+        const focaveis = painelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+        )
+        if (focaveis.length === 0) return
+        const primeiro = focaveis[0]
+        const ultimo = focaveis[focaveis.length - 1]
+        const ativo = document.activeElement
+        if (e.shiftKey && (ativo === primeiro || ativo === painelRef.current)) {
+          e.preventDefault()
+          ultimo.focus()
+        } else if (!e.shiftKey && ativo === ultimo) {
+          e.preventDefault()
+          primeiro.focus()
+        }
+      }
     }
     document.addEventListener('keydown', onKey)
     const prevOverflow = document.body.style.overflow
@@ -70,6 +102,8 @@ export default function ContactModal({
       }}
     >
       <div
+        ref={painelRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="rounded-4xl"
         style={{
@@ -78,6 +112,11 @@ export default function ContactModal({
           maxWidth: 560,
           maxHeight: '92svh',
           overflowY: 'auto',
+          // A rolagem do formulário não passa para a página atrás do véu.
+          overscrollBehavior: 'contain',
+          // O painel recebe foco só por programa, para o Tab começar dentro
+          // dele; não é um controle, então não leva anel.
+          outline: 'none',
           background: '#ffffff',
           border: 'var(--line-1) solid rgba(0,16,49,0.1)',
           padding: 'var(--s-8) var(--s-6) var(--s-6)',
@@ -109,29 +148,39 @@ export default function ContactModal({
           ×
         </button>
 
+        {/* Hierarquia invertida antes: o rótulo em caixa alta tinha 16px e o
+            título 20px, quase o mesmo peso visual. Agora o rótulo é um
+            sobretítulo de 12px e o título sobe para 24–28px, a mesma Poppins
+            300 dos títulos de seção. */}
+        {/* Dourado chapado (.text-gold-soft), e não a rampa do .text-gold: a
+            rampa começa no #fae394, que em 12px some contra o branco. É a
+            mesma troca que o rodapé já faz no "1" da marca. */}
         <p
-          className="font-display text-gold text-base"
+          className="font-display text-gold-soft"
           style={{
-            letterSpacing: '0.15em',
+            fontSize: 'var(--fs-12)',
+            fontWeight: 600,
+            letterSpacing: '0.16em',
             textTransform: 'uppercase',
             textAlign: 'center',
-            margin: '0 0 var(--s-2)',
+            margin: '0 0 var(--s-3)',
           }}
         >
           {eyebrows[role]}
         </p>
-        <p
+        <h2
           className="font-display text-navy"
           style={{
-            fontSize: 'var(--fs-20)',
+            fontSize: 'clamp(24px, 3vw, 28px)',
             fontWeight: 300,
-            lineHeight: 1.2,
+            lineHeight: 1.15,
+            letterSpacing: '-0.01em',
             textAlign: 'center',
-            margin: '0 0 var(--s-2)',
+            margin: '0 0 var(--s-3)',
           }}
         >
           {titles[role]}
-        </p>
+        </h2>
         <p
           className={`font-sans ${role === 'investidor' ? 'hidden lg:block' : ''}`}
           style={{

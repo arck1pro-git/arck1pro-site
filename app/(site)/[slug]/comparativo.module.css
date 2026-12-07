@@ -1,0 +1,129 @@
+/* Páginas de comparação (/cdb, /poupanca…) no desenho da salte.app. */
+
+.main {
+  margin-top: calc(var(--header-h) * -1);
+  position: relative;
+  background: #ffffff;
+}
+
+/* Pílula secundária da hero: contorno branco sobre o vídeo. */
+.pillContorno {
+  background: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.pillContorno:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px #ffffff;
+}
+
+.titulo { max-width: 900px; }
+
+/* Tabela dentro de um card de 24px: linhas finas, cabeçalho em cinza. */
+.tabelaCard {
+  border-radius: var(--ds-raio);
+  background: var(--ds-fundo-cinza);
+  padding: 8px clamp(8px, 2vw, 16px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tabelaCard:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
+
+.tabela {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.tabela th,
+.tabela td {
+  padding: 20px 20px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ds-linha);
+}
+.tabela tbody tr:last-child th,
+.tabela tbody tr:last-child td { border-bottom: 0; }
+
+.tabela thead th {
+  padding-block: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-cinza-2);
+}
+.tabela tbody th {
+  font-family: var(--ds-titulo);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ds-tinta);
+  white-space: nowrap;
+  width: 1%;
+}
+.tabela td {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ds-cinza);
+}
+
+/* Coluna do ARI: superfície branca de ponta a ponta e texto forte. */
+.tabela .ari {
+  background: #ffffff;
+  color: var(--ds-tinta);
+  font-weight: 500;
+}
+.tabela thead .ari {
+  color: var(--brand-navy);
+  font-weight: 600;
+  border-radius: 16px 16px 0 0;
+}
+.tabela tbody tr:last-child .ari { border-radius: 0 0 16px 16px; }
+
+@media (max-width: 640px) {
+  .tabela th,
+  .tabela td { padding: 16px 14px; }
+  .tabela td { font-size: 14px; }
+}
+
+/* Dissertação: título à esquerda, texto corrido à direita. */
+.dissertacao {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .dissertacao { grid-template-columns: 1fr 1.4fr; gap: 80px; }
+}
+.paragrafos {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 680px;
+}
+.paragrafos p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  color: var(--ds-cinza);
+}
+
+.numero {
+  font-family: var(--ds-titulo);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ds-cinza-2);
+  margin-bottom: 16px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cabeca { margin-bottom: clamp(40px, 5vw, 64px); }
+.chamadaTexto { max-width: 600px; }

@@ -1,67 +1,101 @@
 import Image from "next/image";
+import { Leaf, MapPin, ShieldCheck, Users } from "lucide-react";
 import obraImg from "../../../public/obra.png";
-// Sem "use client": o acordeão saiu e com ele o único estado do arquivo.
-// A esteira de etapas, que também morava aqui, foi para a EtapasCarrossel e
-// hoje é renderizada dentro da PeopleSection, sobre o navy.
+import bimImg from "../../../public/pilar1.webp";
+
+// O método, no desenho da seção "Salte AI trabalhando em toda a clínica":
+// título à esquerda e apoio à direita, dois cards de foto lado a lado e uma
+// fileira de quatro colunas separadas por linhas finas. Fundo cinza-claro,
+// para a dobra se separar da hero e da seção branca das etapas.
+
+const DIFERENCIAIS = [
+  {
+    Icone: ShieldCheck,
+    titulo: "Lastro físico",
+    texto: "O capital fica ligado a unidades de um empreendimento real, registrado em cartório.",
+  },
+  {
+    Icone: Users,
+    titulo: "Grupo restrito",
+    texto: "Cada projeto é captado com poucos investidores qualificados, selecionados com critério.",
+  },
+  {
+    Icone: MapPin,
+    titulo: "Litoral catarinense",
+    texto: "Empreendimentos em Porto Belo, numa das regiões de maior valorização do litoral de SC.",
+  },
+  {
+    Icone: Leaf,
+    titulo: "Sustentabilidade",
+    texto: "Sustentabilidade integrada e certificada, com tecnologia IA Smart Building.",
+  },
+];
 
 export default function PilaresSection() {
   return (
-    <section
-      id="metodo"
-      className="reveal font-sans relative z-10 overflow-clip"
-      style={{ background: "var(--surface)" }}
-    >
-      {/* Mesma trama e mesma máscara da .navy-dots, em tinta escura: a trama
-          branca é invisível agora que a section é clara. */}
-      <div aria-hidden className="claro-dots" />
-
-      {/* Intro — mesmo bloco no mobile e no desktop */}
-      <div className="relative max-w-[1400px] mx-auto px-6 pt-20 lg:pt-28 pb-20 lg:pb-28 text-center">
-        <h2
-          className="font-display font-light text-2xl lg:text-[2.5rem] leading-[1.15] tracking-[-0.01em] max-w-[1280px] mx-auto mb-10 lg:mb-20"
-          style={{ color: "var(--brand-navy)" }}
-        >
-          Aqui você lucra participando dos bastidores da multiplicação de patrimônio
-          na etapa mais lucrativa do mercado imobiliário,
-          <br />
-          {/* Mesma dupla da hero: Playfair itálica contra a sem-serifa do resto
-              da frase, e o mesmo --gold-grad-h recortado no texto. O peso 400
-              sobrepõe o font-light do h2 — a itálica em 300 ficaria fina demais
-              para carregar a linha sozinha. */}
-          <span className="text-gold font-serif-italic font-normal">
-            com total transparência em cada etapa.
-          </span>
-        </h2>
-
-        {/* Texto e foto lado a lado no desktop; empilhados no mobile, com a foto
-            depois do texto. As duas colunas dividem a largura por igual. */}
-        <div className="flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-16">
-          {/* Preto puro, não o --brand-navy do resto da página: aqui o texto é
-              tinta, não cor de marca. A headline logo acima segue em navy. */}
-          <div
-            className="metodo-intro flex flex-col gap-4 max-w-2xl mx-auto lg:mx-0 lg:max-w-none lg:flex-1"
-            style={{ color: "#000000" }}
-          >
-            {/* Trocados de posição. Cada frase levou o próprio peso junto: o
-                semibold marca a afirmação forte, não a primeira linha do bloco. */}
-            <p className="text-base lg:text-lg leading-relaxed font-semibold">
-              A incorporação é a fase de maior rendimento no mercado imobiliário e poucos sabem como acessá-la.
-            </p>
-            <p className="text-base lg:text-lg leading-relaxed opacity-80">
-              Desenvolvemos empreendimentos imobiliários únicos com tecnologia e sustentabilidade e conectamos investidores qualificados e criteriosamente selecionados para se tornarem sócios investidores.
-            </p>
-          </div>
-
-          <div className="w-full max-w-2xl mx-auto lg:mx-0 lg:max-w-none lg:flex-1">
-            <Image
-              src={obraImg}
-              alt="Engenheiro de capacete analisando a planta do projeto em frente à estrutura de um empreendimento em obras"
-              sizes="(min-width: 1024px) 45vw, 90vw"
-              placeholder="blur"
-              className="w-full h-auto rounded-lg"
-            />
-          </div>
+    <section id="metodo" className="ds-secao ds-secao--cinza">
+      <div className="ds-container reveal">
+        <div className="ds-topo">
+          <h2 className="ds-h2">
+            A incorporação é a fase de maior rendimento do imobiliário
+          </h2>
+          <p className="ds-lead">
+            Desenvolvemos empreendimentos únicos com tecnologia e sustentabilidade e conectamos investidores
+            qualificados, criteriosamente selecionados, para se tornarem sócios do projeto.
+          </p>
         </div>
+
+        <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+          <article className="ds-card ds-card--midia">
+            <div className="ds-card__img" style={{ aspectRatio: "16 / 9" }}>
+              <Image
+                src={obraImg}
+                alt="Engenheiro analisando a planta do projeto em frente à estrutura de um empreendimento"
+                fill
+                sizes="(min-width: 1024px) 740px, 100vw"
+                placeholder="blur"
+                style={{ objectPosition: "62% 20%" }}
+              />
+            </div>
+            <div className="ds-card__corpo">
+              <h3 className="ds-h3">Transparência em cada etapa</h3>
+              <p className="ds-texto">
+                Você participa dos bastidores da multiplicação de patrimônio, na etapa mais lucrativa do mercado
+                imobiliário, e acompanha o projeto do começo ao fim.
+              </p>
+            </div>
+          </article>
+
+          <article className="ds-card ds-card--midia">
+            <div className="ds-card__img" style={{ aspectRatio: "4 / 3" }}>
+              <Image
+                src={bimImg}
+                alt="Modelo digital de um edifício em BIM projetado sobre o terreno"
+                fill
+                sizes="(min-width: 1024px) 540px, 100vw"
+                placeholder="blur"
+              />
+            </div>
+            <div className="ds-card__corpo">
+              <h3 className="ds-h3">Poucos sabem como acessá-la</h3>
+              <p className="ds-texto">
+                A ARCK1PRO abre essa fase para um grupo restrito de investidores, com estrutura própria de captação.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <ul className="ds-colunas mt-6" style={{ ["--cols" as string]: 4 }}>
+          {DIFERENCIAIS.map(({ Icone, titulo, texto }) => (
+            <li key={titulo} className="ds-coluna">
+              <span className="ds-icone">
+                <Icone size={16} strokeWidth={1.8} aria-hidden />
+              </span>
+              <h3 className="ds-h3">{titulo}</h3>
+              <p className="ds-texto">{texto}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

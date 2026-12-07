@@ -1,0 +1,309 @@
+/* /portobelo no desenho da salte.app: superfícies brancas e cinza-claro
+   alternadas, cards planos de 24px, linhas finas e uma faixa navy só no
+   fecho. As classes globais .ds-* vêm de app/ds.css; aqui fica o que é só
+   desta página. */
+
+.main {
+  margin-top: calc(var(--header-h) * -1);
+  position: relative;
+  /* Branco: é o que aparece nos cantos que o raio da hero recorta, e a
+     primeira seção abaixo dela também é branca. */
+  background: #ffffff;
+}
+
+/* ---- Abertura: o macro à esquerda, os desdobramentos à direita ---- */
+.abertura {
+  display: grid;
+  gap: 48px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .abertura { grid-template-columns: 1fr 1fr; gap: 80px; }
+}
+.aberturaTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+.desdobramentos {
+  display: flex;
+  flex-direction: column;
+}
+.desdobramento {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 28px;
+}
+.desdobramento:first-child { padding-top: 0; }
+.desdobramento + .desdobramento { border-top: 1px solid var(--ds-linha); }
+.subtitulo {
+  font-size: clamp(22px, 2.2vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+/* ---- Tag pequena dos cards, em caixa normal ---- */
+.tag {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--brand-gold), var(--brand-navy) 28%);
+}
+
+/* ---- Grades de cards ---- */
+.grade3 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) { .grade3 { grid-template-columns: repeat(3, 1fr); } }
+
+.grade4 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) { .grade4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .grade4 { grid-template-columns: repeat(4, 1fr); } }
+
+.grade2 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) { .grade2 { grid-template-columns: repeat(2, 1fr); } }
+
+.cardPilha {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Número do "por que agora", num ladrilho pequeno como os ícones. */
+.indice {
+  font-family: var(--ds-titulo);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Dados ---- */
+.dados { margin-top: 16px; }
+.dado {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.dadoValor {
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+}
+.dadoValor :global(.ds-numero) { font-size: clamp(30px, 2.8vw, 40px); white-space: nowrap; }
+.dadoFonte { margin: auto 0 0; padding-top: 4px; }
+
+.donut { width: 96px; height: 96px; display: block; }
+.donutTrilho { stroke: var(--ds-linha); }
+.donutValor { stroke: var(--brand-navy); }
+.donutTexto {
+  fill: var(--ds-tinta);
+  font-family: var(--ds-titulo);
+  letter-spacing: -0.03em;
+}
+
+/* ---- Foto ---- */
+.foto {
+  position: relative;
+  margin-top: 16px;
+  min-height: clamp(240px, 38vw, 480px);
+  border-radius: var(--ds-raio);
+  overflow: hidden;
+  background: var(--ds-fundo-cinza);
+}
+
+/* ---- Megaprojetos em destaque ---- */
+.destaque {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.destaqueTitulo {
+  font-size: clamp(22px, 2.2vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stat {
+  border-top: 1px solid var(--ds-linha);
+  padding: 14px 0;
+  min-width: 0;
+}
+.statValor {
+  margin: 0;
+  font-family: var(--ds-titulo);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ds-tinta);
+  overflow-wrap: break-word;
+}
+.statRotulo { margin: 4px 0 0; }
+
+.outros { margin-top: 16px; }
+
+/* ---- Valorização comparada ---- */
+.comparativo {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .comparativo { grid-template-columns: 5fr 7fr; gap: 64px; }
+}
+.retorno { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+
+.grafico { display: flex; flex-direction: column; gap: 20px; }
+.linhas { margin: 0; padding: 0; list-style: none; }
+.linha {
+  display: grid;
+  grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 56px;
+  align-items: stretch;
+  gap: 12px;
+}
+.linhaRotulo,
+.linhaValor {
+  align-self: center;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ds-cinza);
+}
+.linhaValor { text-align: right; font-variant-numeric: tabular-nums; }
+.linhaDestaque .linhaRotulo,
+.linhaDestaque .linhaValor { color: var(--ds-tinta); font-weight: 600; }
+
+/* Trilho com as linhas de grade em 0, 100, 200 e 300%: a cada linha da
+   lista o fundo se repete e as linhas ficam contínuas de cima a baixo. */
+.trilho {
+  position: relative;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  background-image: linear-gradient(to right, var(--ds-linha) 1px, transparent 1px);
+  background-size: calc(100% / 3) 100%;
+  background-repeat: repeat-x;
+  box-shadow: inset -1px 0 0 var(--ds-linha);
+}
+.barra {
+  height: 10px;
+  border-radius: 0 999px 999px 0;
+  background: rgba(0, 16, 49, 0.22);
+}
+.linhaDestaque .barra { background: var(--brand-navy); }
+
+.eixo {
+  display: grid;
+  grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) 56px;
+  gap: 12px;
+}
+.eixoMarcas {
+  position: relative;
+  height: 16px;
+}
+.eixoMarcas span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ds-cinza-2);
+  white-space: nowrap;
+}
+.eixoMarcas span:first-child { transform: none; }
+.eixoMarcas span:last-child { transform: translateX(-100%); }
+
+/* No celular o rótulo e o valor sobem para cima da barra, que ganha a
+   largura toda: com três colunas o trilho ficava estreito demais para o
+   eixo. */
+@media (max-width: 559px) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "rotulo valor" "trilho trilho";
+    gap: 0 12px;
+  }
+  .linhaRotulo { grid-area: rotulo; padding-top: 10px; }
+  .linhaValor { grid-area: valor; padding-top: 10px; }
+  .trilho { grid-area: trilho; height: 30px; }
+  .eixo { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .eixo > span:not(.eixoMarcas) { display: none; }
+}
+
+/* ---- Celebridades ---- */
+.pessoa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  min-width: 0;
+}
+.avatar {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: var(--ds-fundo-cinza);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px var(--ds-linha);
+  flex-shrink: 0;
+  overflow: hidden;
+  font-family: var(--ds-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ds-tinta);
+}
+.pessoaNome {
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.celebridades {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) { .celebridades { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 379px) { .celebridades :global(.ds-card) { padding: 20px 12px; } }
+
+/* ---- Fecho: a única faixa navy da página ---- */
+.faixa {
+  border-radius: var(--ds-raio-g);
+  background: var(--brand-navy);
+  color: #ffffff;
+  padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.faixaTitulo { max-width: 20ch; }
+.faixaTexto { max-width: 560px; color: rgba(255, 255, 255, 0.72); }
+.faixaAcoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }

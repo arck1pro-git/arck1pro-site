@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope, Playfair_Display, Poppins } from "next/font/google";
+import { Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import "./ds.css";
 
 // Base absoluta das URLs de metadata (canonical, OpenGraph, JSON-LD).
-const SITE_URL = "https://arck1pro.com.br";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import SmoothScroller from "./components/SmoothScroller";
-import RevealObserver from "./components/RevealObserver";
-import WhatsappFloat from "./components/WhatsappFloat";
-import CookieConsent from "./components/CookieConsent";
+import {
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  ORGANIZATION_ID,
+  SITE_URL,
+  WEBSITE_ID,
+} from "@/lib/site";
+import { WHATSAPP_NUMERO } from "@/lib/contato";
 
 // Inter é variável: não precisa listar weight, vem com o eixo inteiro (o site
 // usa de 300 a 700).
@@ -19,35 +21,39 @@ const inter = Inter({
   display: "swap",
 });
 
-// Headline da seção "Método". Variável, como a Inter — sem lista de weight.
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-headline",
-  display: "swap",
-});
+// A Manrope saiu: era carregada em todas as páginas para a headline de uma
+// versão antiga da seção do método, e nenhum componente a usava mais.
 
-// Serif do destaque "rentabilidade" na hero. Variável, então sem lista de weight;
-// só o itálico é carregado, que é o único corte usado.
+// A serifa do site. Variável, então sem lista de weight. Os dois cortes: o
+// itálico dos destaques dourados e dos títulos das etapas, e o normal dos
+// títulos da hero e do método, no estilo dos títulos da AMAAN.
 const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-serif",
-  style: ["italic"],
-  display: "swap",
-});
-
-// Poppins é a única família do site: serve tanto o corpo (--font-sans, via
-// globals.css) quanto os títulos (--font-display).
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
 });
 
+// Títulos da home no desenho da salte.app: Plus Jakarta Sans em semibold.
+// Variável, então sem lista de weight. Fica só na variável --font-jakarta, para
+// não mudar os títulos das outras páginas.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+// A Poppins saiu: os títulos (--font-display, no globals.css) passaram a usar a
+// Inter, a mesma do corpo, que já vem variável com todos os pesos. Para voltar,
+// é recarregar a Poppins aqui com `variable: "--font-display"` e devolver o
+// --font-display do globals.css para "Poppins".
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Barra do navegador no celular no mesmo azul escuro do <body> e do header,
+  // em vez do cinza padrão do sistema por cima da hero.
+  themeColor: "#001031",
 };
 
 export const metadata: Metadata = {
@@ -56,8 +62,9 @@ export const metadata: Metadata = {
     default: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC",
     template: "%s · ARCK1PRO",
   },
+  // Até 160 caracteres: acima disso o Google corta a frase no meio na SERP.
   description:
-    "Hub de estruturação de incorporações de alto padrão no litoral catarinense. Conheça o ARI, ativo imobiliário com garantia real de 200% em unidades registradas. Porto Belo, Santa Catarina.",
+    "Hub de estruturação de incorporações de alto padrão em Porto Belo, SC. O ARI é o ativo com garantia real de 200% em unidades registradas em cartório.",
   applicationName: "ARCK1PRO",
   alternates: { canonical: "/" },
   keywords: [
@@ -83,10 +90,14 @@ export const metadata: Metadata = {
     title: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC",
     description:
       "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas em cartório.",
+    // og.jpg, e não hero.png: aquela tem 2,7 MB e 2560px de lado, acima do
+    // que WhatsApp e X aceitam para gerar preview.
     images: [
       {
-        url: "/hero.png",
-        alt: "ARCK1PRO — hub de estruturação imobiliária no litoral catarinense",
+        url: OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: OG_IMAGE_ALT,
       },
     ],
   },
@@ -95,7 +106,7 @@ export const metadata: Metadata = {
     title: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC",
     description:
       "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas.",
-    images: ["/hero.png"],
+    images: [OG_IMAGE],
   },
   robots: {
     index: true,
@@ -110,12 +121,18 @@ export const metadata: Metadata = {
   },
 };
 
+// O telefone sai de WHATSAPP_NUMERO, o mesmo que abastece os botões de
+// WhatsApp do header, do rodapé e das CTAs. O schema declarava 47 99145-8708
+// enquanto os botões e o llms.txt usavam 47 99200-6498: dois telefones para a
+// mesma empresa enfraquecem a ficha de negócio local.
+const TELEFONE_E164 = `+${WHATSAPP_NUMERO}`;
+
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": ["Organization", "RealEstateAgent"],
-      "@id": `${SITE_URL}/#organization`,
+      "@id": ORGANIZATION_ID,
       name: "ARCK1PRO",
       alternateName: "Arck1Pro",
       url: SITE_URL,
@@ -131,9 +148,10 @@ const organizationJsonLd = {
         addressRegion: "SC",
         addressCountry: "BR",
       },
+      telephone: TELEFONE_E164,
       contactPoint: {
         "@type": "ContactPoint",
-        telephone: "+55-47-99145-8708",
+        telephone: TELEFONE_E164,
         contactType: "customer service",
         email: "atendimento@arck1pro.com.br",
         availableLanguage: "Portuguese",
@@ -142,10 +160,10 @@ const organizationJsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
+      "@id": WEBSITE_ID,
       url: SITE_URL,
       name: "ARCK1PRO",
-      publisher: { "@id": `${SITE_URL}/#organization` },
+      publisher: { "@id": ORGANIZATION_ID },
       inLanguage: "pt-BR",
     },
   ],
@@ -158,7 +176,7 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       data-theme="light"
-      className={`${inter.variable} ${manrope.variable} ${playfair.variable} ${poppins.variable}`}
+      className={`${inter.variable} ${playfair.variable} ${jakarta.variable}`}
     >
       {/* O vídeo da hero vem do Storage do Supabase; abrir DNS + TLS junto com o
           HTML tira o handshake do caminho crítico do autoplay. */}
@@ -170,13 +188,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
-        <SmoothScroller />
-        <RevealObserver />
-        <Header />
         {children}
-        <Footer />
-        <WhatsappFloat />
-        <CookieConsent />
       </body>
     </html>
   );

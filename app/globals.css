@@ -60,13 +60,18 @@
   /* Gradientes da paleta — só as duas paradas de cada, do claro para o escuro. */
   --gold-grad:   linear-gradient(180deg, #fae394 0%, #c28f50 100%);
   --gold-grad-h: linear-gradient(90deg,  #fae394 0%, #c28f50 100%);
-  --navy-grad:   linear-gradient(180deg, #001031 0%, #121f73 100%);
+  /* O das seções azuis vai no sentido contrário dos outros, no padrão do
+     site da AMAAN: o azul da marca no topo, onde a seção encontra a dobra
+     clara de cima, descendo até um quase preto na base. Era do navy escuro
+     no topo para o azul embaixo, com uma trama de dots por cima — a trama
+     saiu em todas as seções. */
+  --navy-grad:   linear-gradient(180deg, #121f73 0%, #03050c 100%);
   --navy-grad-h: linear-gradient(90deg,  #001031 0%, #121f73 100%);
 
   /* Tipografia */
   --font-sans:     "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-headline: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", ui-sans-serif, sans-serif;
+  /* Títulos em Inter, a mesma família do corpo (era Poppins). */
+  --font-display: var(--font-sans);
   --font-carla:   "Carla Sans", ui-sans-serif, sans-serif;
   --font-serif:   "Playfair Display", ui-serif, Georgia, serif;
 
@@ -145,7 +150,10 @@
   --text:         #001031;
   --text-2:       var(--brand-blue);
   --text-muted:   #54607a;
-  --text-faint:   #8c95a8;
+  /* Era #8c95a8, que sobre o branco dava 2,9:1 de contraste e reprovava nas
+     notas pequenas ("Fonte: …", avisos do simulador). Este dá 4,6:1 e
+     continua um degrau abaixo do --text-muted. */
+  --text-faint:   #6b7588;
   --text-inverse: #f6f5f1;
   --accent:       #c28f50;
   --accent-text:  #001031;
@@ -204,6 +212,39 @@ body {
 }
 
 /* =========================================================
+   FOCO, TOQUE E TÍTULOS
+   ========================================================= */
+/* Em @layer base para qualquer utility do Tailwind ou classe de componente
+   poder sobrescrever sem !important. */
+@layer base {
+  /* Anel de foco só para quem navega pelo teclado (:focus-visible): o clique
+     do mouse não acende. Dourado e com folga, o mesmo desenho que o
+     .ari-range já usava. Antes cada componente dependia do anel azul do
+     navegador, e os campos do formulário o desligavam sem pôr nada no lugar. */
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: var(--line-2) solid var(--brand-gold);
+    outline-offset: 3px;
+  }
+
+  /* Tira a espera do toque duplo no celular sem bloquear o zoom de pinça. */
+  :where(a, button, input, select, textarea, label, summary) {
+    touch-action: manipulation;
+  }
+
+  /* Títulos grandes (h1, h2) com as linhas equilibradas: as frases centradas
+     da home quebravam com uma linha cheia e a seguinte com duas palavras
+     ("catarinense é", "imobiliário."). As quebras com <br /> continuam onde
+     estão; o balance só redistribui as palavras dentro de cada trecho.
+     h3 e h4 ficam em `pretty`, que só evita a palavra sozinha no fim. */
+  :where(h1, h2) {
+    text-wrap: balance;
+  }
+  :where(h3, h4) {
+    text-wrap: pretty;
+  }
+}
+
+/* =========================================================
    UTILITÁRIOS DE COR — Background
    ========================================================= */
 .bg-navy         { background-color: var(--brand-navy); }
@@ -237,6 +278,22 @@ body {
 .text-gold {
   color: var(--brand-gold); /* fallback se background-clip:text não pegar */
   background-image: var(--gold-grad-h);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* Dourado para destaque sobre superfície clara. A rampa do .text-gold começa
+   no #fae394, que sobre o branco quase some ("com total transparência",
+   "Costa Esmeralda"). Esta começa no dourado da marca e fecha num tom dele
+   misturado ao navy — o mesmo dourado amarronzado que o site da AMAAN usa
+   nos destaques sobre fundo claro. Nas seções escuras continua o .text-gold. */
+.text-gold-fundo-claro {
+  color: var(--brand-gold); /* fallback se background-clip:text não pegar */
+  background-image: linear-gradient(
+    90deg,
+    var(--brand-gold) 0%,
+    color-mix(in oklab, var(--brand-gold), var(--brand-navy) 32%) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -299,12 +356,13 @@ body {
    UTILITÁRIOS DE TIPOGRAFIA
    ========================================================= */
 .font-sans     { font-family: var(--font-sans); }
-.font-headline { font-family: var(--font-headline); }
 .font-display  { font-family: var(--font-display); }
 .font-carla   { font-family: var(--font-carla); }
 /* Nome próprio em vez de sobrescrever a `.font-serif` do Tailwind, e já com o
    itálico embutido: é o único corte da Playfair carregado em layout.tsx. */
 .font-serif-italic { font-family: var(--font-serif); font-style: italic; }
+/* Playfair no corte normal: títulos da hero e do método. */
+.font-serif-regular { font-family: var(--font-serif); font-style: normal; }
 
 .fs-12 { font-size: var(--fs-12); }
 .fs-13 { font-size: var(--fs-13); }
@@ -345,10 +403,17 @@ body {
   transition:
     background-color var(--dur-2) var(--ease-out),
     border-color     var(--dur-2) var(--ease-out),
-    filter           var(--dur-2) var(--ease-out);
+    filter           var(--dur-2) var(--ease-out),
+    transform        var(--dur-1) var(--ease-out);
 }
 
 .btn .arrow { display: inline-block; }
+
+/* Clique: o botão afunda um pixel e encolhe de leve enquanto está pressionado.
+   Vale para todas as variantes, que antes só respondiam ao hover. */
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
 
 /* Hover universal: mesma cor, levemente mais clara. */
 .btn:hover {
@@ -406,12 +471,49 @@ body {
 }
 
 /* Tamanhos */
-.btn--sm { padding: 7px 13px; font-size: 11px; }
+/* 12px, e não 11: em caixa alta com tracking largo, 11px ficava abaixo do
+   tamanho legível ("VER TODOS OS ARTIGOS", botões do aviso de cookies). */
+.btn--sm { padding: 7px 13px; font-size: 12px; }
 .btn--lg { padding: 13px 22px; font-size: var(--fs-14); }
 
 /* =========================================================
    HERO
    ========================================================= */
+/* Botão de pausa do vídeo de fundo (HeroVideo). Canto inferior esquerdo da
+   hero, na borda do conteúdo: o max() segue o .container de 1280px e cai nos
+   24px de sempre abaixo dele. Vidro escuro pequeno, para não competir com os
+   botões dourados. O z-index o põe acima do scrim, que vem depois no DOM. */
+.hero-video-pausa {
+  position: absolute;
+  z-index: 20;
+  left: max(var(--s-6), calc((100% - 1280px) / 2));
+  bottom: var(--s-6);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  border: var(--line-1) solid rgba(236, 235, 231, 0.35);
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--brand-cream);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+}
+/* No desktop sobe acima da barra de cookies enquanto ela está aberta. No
+   telefone não: subindo, encostaria nos botões da hero; fica atrás da barra
+   até o aviso ser fechado. */
+@media (min-width: 1024px) {
+  .hero-video-pausa { bottom: calc(var(--s-6) + var(--cookie-h, 0px)); }
+}
+.hero-video-pausa:hover {
+  background: rgba(0, 0, 0, 0.48);
+  border-color: rgba(236, 235, 231, 0.6);
+}
+
 /* Sombra da hero: tinta preta uniforme sobre a seção inteira, em todos os
    tamanhos de tela. Sem gradiente e sem blur. */
 .hero-scrim {
@@ -431,38 +533,18 @@ body {
    as utilities do Tailwind, que ficam em @layer utilities. */
 
 /* =========================================================
-   TRAMA DE DOTS — sobre superfícies com o degradê azul
-   ========================================================= */
-/* Trama branca por cima do --navy-grad da section. A máscara vertical dissolve
-   a trama nas duas pontas, para a textura não terminar em linha reta contra as
-   sections vizinhas. z-index 0 + conteúdo posicionado em z-10 mantêm os dots
-   atrás do texto e das imagens. */
-.navy-dots {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1.5px, transparent 1.5px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 74%, transparent 100%);
-}
-
-/* =========================================================
    INDICADORES — seção #lider
    ========================================================= */
-/* Dois cards sobre o --navy-grad da section, na mesma superfície dos cards de
-   etapa que agora dividem a section com eles: creme a 5% com contorno a 14%.
-   Eram vazados, com contorno branco puro — ao lado da esteira eles liam como
-   outro componente. max-width menor que a headline de propósito: são o rodapé
-   do bloco, não uma segunda dobra. */
+/* Dois cards na coluna da direita do bloco do líder, abaixo da frase de
+   apoio: a largura e o respiro de cima vêm do grid e do gap de lá. A seção
+   voltou a ser branca, então o card é branco com contorno navy a 10% e a
+   mesma sombra leve dos cards de /ari, em vez do creme translúcido de quando
+   ela era navy. */
 .lider-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-6);
   width: 100%;
-  max-width: 760px;
-  margin-top: clamp(40px, 5vw, 64px);
 }
 
 .lider-card {
@@ -472,9 +554,10 @@ body {
   padding: var(--s-8);
   /* Mesmo raio dos cards de /ari, /portobelo e das etapas. */
   border-radius: 2rem;
-  border: var(--line-1) solid rgba(236, 235, 231, 0.14);
-  background: rgba(236, 235, 231, 0.05);
-  color: var(--brand-cream);
+  border: var(--line-1) solid rgba(0, 16, 49, 0.1);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 16, 49, 0.05), 0 18px 40px -20px rgba(0, 16, 49, 0.22);
+  color: var(--brand-navy);
 }
 
 .lider-card__num {
@@ -488,11 +571,12 @@ body {
 
 .lider-card__label {
   font-family: var(--font-sans);
-  font-size: var(--fs-14);
+  /* 15px: em 14px e a 75% de opacidade o rótulo sumia ao lado do numeral de
+     64px; continua bem abaixo dele, só passa a ler sem esforço. */
+  font-size: var(--fs-15);
   line-height: 1.5;
-  /* Mesma medida de corpo sobre navy do .etapa-card__texto: o numeral fica em
-     creme cheio e o rótulo recua, em vez de os dois disputarem o mesmo peso. */
-  opacity: 0.75;
+  /* O numeral fica em navy cheio e o rótulo recua para o cinza de apoio. */
+  color: var(--text-muted);
 }
 
 /* Empilham no telefone: dois cards lado a lado a 320px deixariam o rótulo em
@@ -505,295 +589,128 @@ body {
   .lider-card { padding: var(--s-6); }
 }
 
-/* Granulado compartilhado pela section de artigos e pelo rodapé. Não é uma retícula como a .navy-dots: é
-   ruído, no espírito de grão de película. O desenho sai de um feTurbulence em
-   SVG embutido como data URI — nada de arquivo externo, e como é procedural não
-   tem resolução para estourar em tela retina.
-
-   feColorMatrix saturate 0 tira a cor do turbulence, que nasce colorido, e
-   deixa o grão neutro; sobre o branco da section ele lê como cinza claro.
-   stitchTiles + background-size igual ao viewport do SVG fazem o ladrilho
-   fechar sem emenda visível.
-
-   A opacidade é a única manopla real aqui. Começou em 0.45 e subiu para 0.65:
-   textura claramente perceptível sem sujar a leitura. Passando de ~0.8 vira
-   chuvisco de TV. */
-.grao {
+/* Marca d'água da seção do líder: o logotipo em Carla Sans, enorme, no canto
+   inferior direito, saindo pela borda (a seção corta a sobra com
+   overflow-clip). Navy a 5% sobre o branco: lê como textura de marca, não
+   como texto, e não disputa com o título. O conteúdo da seção vai em z-10,
+   acima dela. */
+.marca-dagua {
   position: absolute;
-  inset: 0;
+  right: -0.06em;
+  bottom: -0.14em;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.65;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-  background-repeat: repeat;
-}
-
-/* Contraparte da .navy-dots para superfície clara: mesma malha, mesmo passo e
-   mesma máscara vertical, só que em tinta navy. A .navy-dots desenha em branco
-   e some sobre fundo claro. */
-.claro-dots {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(0, 16, 49, 0.08) 1.5px, transparent 1.5px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 74%, transparent 100%);
+  user-select: none;
+  font-family: var(--font-carla);
+  font-weight: 400;
+  /* A Carla Sans é larga: a palavra mede ~5,3 vezes o corpo. Nesse tamanho
+     ela ocupa pouco mais da metade da largura, presa ao canto, em vez de
+     atravessar a seção inteira. */
+  font-size: clamp(64px, 10.5vw, 170px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(0, 16, 49, 0.05);
 }
 
 /* =========================================================
-   ETAPAS DO PROCESSO — cards em carrossel infinito
+   ETAPAS DO PROCESSO — uma seção por etapa
    ========================================================= */
-/* Substituiu o acordeão. As cinco etapas correm lado a lado numa esteira sem
-   começo nem fim: a lista é renderizada duas vezes e a animação anda até -50%,
-   que é exatamente o fim da primeira volta — o salto de volta ao zero cai sobre
-   um quadro idêntico e não se percebe. Reaproveita @keyframes marquee. */
-.etapas-carrossel {
-  overflow: hidden;
-  /* Respiro em volta da esteira. Era var(--s-12) para caber a sombra funda dos
-     cards; sem ela, o dobro do respiro só afastava a esteira do título. */
-  padding-block: var(--s-8);
-  margin-top: var(--s-8);
-  /* Dissolve nas duas bordas em vez de cortar reto — sem isso os cards nascem e
-     morrem com um corte seco na beirada da tela. Era 7%, o que a 1440px dava
-     ~100px de esmaecido de cada lado e lia como uma névoa branca comendo os
-     cards. Em 2.5% o corte continua suave sem virar mancha. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
+/* Substituiu a esteira infinita de cards (.etapas-carrossel): uma dobra por
+   etapa, alternando escuro e claro, como as seções do site da AMAAN. */
+.etapa-secao {
+  position: relative;
+  padding: clamp(72px, 9vw, 128px) var(--s-6);
+  /* Um link para #pilares para a primeira etapa logo abaixo do header. */
+  scroll-margin-top: var(--header-h);
 }
 
-.etapas-track {
-  display: flex;
-  align-items: stretch;
-  width: max-content;
-  /* 30s, e não os 64s da primeira versão: uma volta percorre 1920px, então
-     64s davam 30px/s — devagar a ponto de a esteira parecer parada em qualquer
-     olhada curta. Aqui são ~64px/s, movimento evidente sem ficar frenético; a
-     leitura fica por conta da pausa no hover, logo abaixo. */
-  animation: marquee 30s linear infinite;
+.etapa-secao__grid {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--s-10);
+}
+@media (min-width: 1024px) {
+  .etapa-secao__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-20);
+    align-items: start;
+  }
 }
 
-/* Para conseguir ler: a esteira congela enquanto o ponteiro está sobre ela. */
-.etapas-carrossel:hover .etapas-track {
-  animation-play-state: paused;
+/* Cor de cada dobra. */
+.etapa-secao--escura {
+  background: var(--navy-grad);
+  color: var(--brand-cream);
+}
+.etapa-secao--clara {
+  background: var(--surface);
+  color: var(--brand-navy);
 }
 
-/* O respiro entre os cards é margin, e não gap na track: com gap, a metade da
-   largura total não coincide com o fim da primeira volta (sobra meio vão) e o
-   laço daria um pulo a cada ciclo. Com margem em cada card, cada volta mede
-   exatamente 5 × (card + margem). */
-/* O cartão é o mesmo dos blocos sobre navy do site — as três camadas de proteção
-   de /ari e o "Por que o ARI ganha" das comparações: creme a 5% com contorno a
-   14%, raio de 2rem e um padding só. Saíram a faixa navy de topo, o título em
-   Manrope 700 e o texto em preto puro: nenhum outro card do projeto tinha isso,
-   e era o que fazia a esteira parecer de outro site. */
-.etapa-card {
-  flex: none;
-  width: 360px;
-  margin-right: var(--s-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  padding: var(--s-8);
-  border-radius: 2rem;
-  background: rgba(236, 235, 231, 0.05);
-  border: var(--line-1) solid rgba(236, 235, 231, 0.14);
-  /* Sem box-shadow: sobre o --navy-grad ela não aparece, só engrossa a borda. */
-}
-
-/* A etapa em que o investidor entra: contorno dourado e um fundo levemente
-   dourado, para se achar na esteira sem depender de ler o selo. Continua no
-   hairline de 1px dos demais cards do site — na versão clara isto era uma borda
-   de 2px, que sobre o navy leria como moldura. */
-.etapa-card--destaque {
-  border-color: color-mix(in oklab, var(--brand-gold), transparent 25%);
-  background: rgba(194, 143, 80, 0.08);
-}
-
-/* Mesmo numeral dourado dos cards de /ari e das comparações: Poppins 600 a 32px,
-   e não o rótulo de 12px em maiúsculas que ficava dentro da faixa. */
-.etapa-card__num {
-  font-family: var(--font-display);
-  font-size: var(--fs-32);
+/* "Etapa 01 de 05": rótulo dourado acima do título. Na dobra clara o dourado
+   fecha um pouco para não sumir no branco. */
+.etapa-secao__rotulo {
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
   font-weight: 600;
-  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   color: var(--brand-gold);
+  margin: 0 0 var(--s-4);
+}
+.etapa-secao--clara .etapa-secao__rotulo {
+  color: color-mix(in oklab, var(--brand-gold), var(--brand-navy) 28%);
 }
 
-.etapa-card__titulo {
-  font-family: var(--font-display);
-  font-size: var(--fs-20);
-  font-weight: 500;
-  line-height: 1.3;
+/* Título em Playfair itálica, a serifa do site. Peso 400: é o único corte
+   carregado e o que sustenta a itálica nesse corpo. */
+.etapa-secao__titulo {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(36px, 4.6vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   margin: 0;
-  color: var(--brand-cream);
-  /* Títulos de uma e de duas linhas convivem na esteira. Sem o piso de duas
-     linhas, o texto de cada card começaria numa altura diferente e a fileira
-     ficaria desalinhada — era o papel do min-height da antiga faixa navy. */
-  min-height: 2.6em;
   text-wrap: balance;
 }
 
-/* Continua sendo a pílula dourada, agora com a tipografia de eyebrow do resto do
-   site (Poppins, não a sans do corpo). O align-self impede que ela se estique na
-   largura do card, já que a coluna é um flex. */
-.etapa-card__selo {
-  align-self: flex-start;
-  padding: 5px 11px;
+/* Selo da etapa em que o investidor entra: a mesma pílula dourada que o card
+   da esteira tinha. */
+.etapa-secao__selo {
+  display: inline-block;
+  margin-top: var(--s-6);
+  padding: 6px 12px;
   border-radius: var(--r-pill);
   background: var(--gold-grad-h);
   color: var(--brand-navy);
-  font-family: var(--font-display);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.etapa-card__texto {
+/* Texto da etapa: 18px, um degrau acima do corpo, numa coluna de metade da
+   largura (~60 caracteres por linha). No desktop desce um pouco para alinhar
+   a primeira linha com o título e não com o rótulo. */
+.etapa-secao__texto {
   font-family: var(--font-sans);
-  font-size: var(--fs-14);
+  font-size: var(--fs-18);
   line-height: 1.7;
   margin: 0;
-  /* Creme a 75%, a mesma medida de corpo de texto sobre navy usada nas
-     comparações. O preto puro daqui era herança do card de fundo branco. */
-  color: var(--brand-cream);
-  opacity: 0.75;
 }
-
-/* Sem movimento a esteira vira uma régua rolável: o track continua mais largo
-   que a tela, então o conteúdo segue alcançável no dedo ou no trackpad. */
-@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
-  .etapas-track { animation: none; }
-  .etapas-carrossel {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
+@media (min-width: 1024px) {
+  .etapa-secao__texto { padding-top: calc(var(--fs-12) * 1.55 + var(--s-4)); }
 }
+.etapa-secao--escura .etapa-secao__texto { color: rgba(236, 235, 231, 0.8); }
+.etapa-secao--clara .etapa-secao__texto { color: rgba(0, 0, 0, 0.75); }
 
-@media (max-width: 1023.98px) {
-  .etapa-card {
-    width: 300px;
-    margin-right: var(--s-4);
-    padding: var(--s-6);
-  }
-  .etapa-card__titulo { font-size: var(--fs-18); }
-  .etapa-card__texto { font-size: var(--fs-14); }
-  .etapas-carrossel {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
-  }
-}
-
-/* Mobile: a esteira horizontal não cabe num telefone — a 300px de card, sobra
-   meio card na tela e o texto passa rápido demais para ser lido. Aqui os cinco
-   viram uma pilha: cada card gruda um degrau abaixo do anterior e o seguinte
-   sobe por cima, deixando à mostra a faixa de quem já passou. É o empilhamento
-   que a section tinha antes de virar esteira, agora sem depender de JS: o que
-   antes era sticky + framer-motion hoje é só position:sticky com um top
-   diferente por card.
-
-   O rodízio por opacidade que ficou aqui no meio do caminho (cada card visível
-   por 10s numa volta de 50s) saiu junto: ele escondia quatro das cinco etapas a
-   qualquer momento e não dava ao leitor nenhum controle sobre o ritmo. */
-@media (max-width: 767.98px) {
-  /* A segunda volta existe só para fechar o laço do movimento horizontal. Sem
-     esteira, ela viraria cinco cards fantasmas no meio da pilha. */
-  .etapas-clone { display: none; }
-
-  .etapas-carrossel {
-    /* overflow visible é condição para o sticky funcionar: com hidden, o card
-       passa a grudar dentro desta caixa em vez de grudar na tela. */
-    overflow: visible;
-    padding-block: var(--s-6) var(--s-16);
-    padding-inline: var(--s-5);
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .etapas-track {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-5);
-    width: auto;
-    animation: none;
-  }
-
-  .etapa-card {
-    position: sticky;
-    /* Altura do header sticky + respiro, mais o degrau da própria etapa, que
-       vem do CardEtapa em --degrau. */
-    top: calc(var(--header-h) + var(--s-4) + var(--degrau, 0px));
-    width: auto;
-    margin-right: 0;
-    padding: var(--s-6);
-    /* Opaco, ao contrário do card do desktop. Numa pilha, o creme a 5% deixaria
-       o texto do card de baixo transparecer no da frente. A receita é a mesma —
-       o mesmo véu de creme —, só que aplicada sobre o próprio navy da section em
-       vez de sobre o que houver atrás. */
-    background-image:
-      linear-gradient(rgba(236, 235, 231, 0.05), rgba(236, 235, 231, 0.05)),
-      var(--navy-grad);
-  }
-
-  .etapa-card--destaque {
-    background-image:
-      linear-gradient(rgba(194, 143, 80, 0.1), rgba(194, 143, 80, 0.1)),
-      var(--navy-grad);
-  }
-
-  /* O piso de duas linhas alinhava os corpos de texto na fileira da esteira.
-     Numa pilha não há fileira, e ele só abriria um vão sob títulos de uma linha. */
-  .etapa-card__titulo { min-height: 0; }
-}
-
-/* Malha de dots no canto superior direito, dissolvendo em direção ao meio.
-   A máscara é ancorada no próprio canto, então a densidade cai conforme se
-   afasta dele. z-index 0 + wrappers de conteúdo posicionados mantêm os dots
-   atrás do texto. */
-.metodo-dots {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 0;
-  width: min(620px, 52%);
-  height: 480px;
-  pointer-events: none;
-  opacity: 0.2;
-  background-image: radial-gradient(var(--brand-cream) 2px, transparent 2px);
-  background-size: 18px 18px;
-  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, #000 30%, transparent 75%);
-  mask-image: radial-gradient(circle at 100% 0%, #000 0%, #000 30%, transparent 75%);
-}
-
-/* Texto entre o título e os cards: alinhado à esquerda, bloco centralizado na
-   tela, com uma régua dourada vertical na borda esquerda. Régua feita em
-   ::before porque border-left não aceita gradiente. */
-.metodo-intro {
-  position: relative;
-  text-align: left;
-  padding-left: var(--s-8);
-}
-.metodo-intro::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  border-radius: 3px;
-  /* Não é o --gold-grad: aquela rampa começa no #fae394 e o topo da régua
-     sumiria contra o branco. Esta fica no dourado escuro e só perde corpo na
-     base, onde o desvanecer é intencional. */
-  background: linear-gradient(
-    180deg,
-    var(--brand-gold) 0%,
-    var(--brand-gold) 55%,
-    color-mix(in oklab, var(--brand-gold), transparent 55%) 100%
-  );
+@media (max-width: 640px) {
+  .etapa-secao__texto { font-size: var(--fs-16); }
 }
 
 /* =========================================================
@@ -830,11 +747,27 @@ body {
   pointer-events: none;
 }
 
-.blog-card__img {
-  transition: transform 0.5s var(--ease-out);
-  will-change: transform;
+/* Cards de artigo, na home e em /blog: o card sobe 2px e a foto cresce 3%
+   dentro do próprio quadro (o overflow:hidden do card corta a sobra). Antes os
+   da home ficavam parados e os do /blog também; a regra da foto existia aqui
+   com 6% mas nenhum card a usava. */
+.card-link {
+  display: block;
+  border-radius: var(--r-3);
+  transition: transform var(--dur-2) var(--ease-out);
 }
-.blog-card:hover .blog-card__img { transform: scale(1.06); }
+.card-link:hover { transform: translateY(-2px); }
+
+.blog-card__img {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: transform 0.5s var(--ease-out);
+}
+.card-link:hover .blog-card__img,
+.card-link:focus-visible .blog-card__img { transform: scale(1.03); }
 
 .portfolio-overlay { opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
 .portfolio-card:hover .portfolio-overlay { opacity: 1; }
@@ -848,6 +781,63 @@ body {
 .icp-option:hover {
   border-color: var(--brand-gold) !important;
   background: rgba(194, 143, 80, 0.06) !important;
+}
+
+/* =========================================================
+   ABERTURA DE SEÇÃO — rotas internas
+   ========================================================= */
+/* O título e o texto de introdução das dobras das rotas internas, no padrão
+   da home e do site da AMAAN: alinhados à esquerda na borda do .container,
+   o título na mesma escala dos títulos de seção da home (peso 300, 32 a
+   48px). Antes cada rota tinha o próprio: centrados, em negrito, de 36 a
+   60px, um tamanho por página. A cor vem de fora (.text-navy, .text-cream). */
+.secao-titulo {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  max-width: 900px;
+  margin: 0;
+}
+
+/* Sobretítulo dourado acima do título ("Os fundadores", "A trajetória"):
+   12px em caixa alta, o mesmo rótulo das etapas da home e do modal. Na
+   superfície clara o dourado fecha um pouco para não sumir no branco. */
+.secao-rotulo {
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand-gold);
+  margin: 0 0 var(--s-4);
+}
+.secao-rotulo--claro {
+  color: color-mix(in oklab, var(--brand-gold), var(--brand-navy) 28%);
+}
+
+/* Rótulo em caixa alta dentro de cards e notas ("Fonte: …", "Valorização
+   acumulada", cargo dos fundadores): 12px, um degrau abaixo do texto que
+   ele acompanha. Eram 16px, maiores que o próprio conteúdo do card. O
+   tracking e a cor continuam vindo de cada lugar. */
+.rotulo {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Introdução logo abaixo do título: corpo um degrau acima do texto corrido,
+   numa medida de ~640px para a linha não atravessar a tela. */
+.secao-intro {
+  font-family: var(--font-sans);
+  font-size: var(--fs-18);
+  line-height: 1.6;
+  max-width: 640px;
+  margin: var(--s-5) 0 0;
+}
+@media (max-width: 640px) {
+  .secao-intro { font-size: var(--fs-16); }
 }
 
 /* =========================================================
@@ -874,8 +864,11 @@ body {
   }
 }
 
+/* No telefone o respiro lateral fica nos mesmos 24px do header, das heros e do
+   rodapé. Era 16px: os artigos e as dobras das rotas internas começavam 8px
+   mais perto da borda que o logo e o título logo acima. */
 @media (max-width: 640px) {
-  .section { padding: var(--s-12) var(--s-4); }
+  .section { padding: var(--s-12) var(--s-6); }
 }
 
 /* =========================================================
@@ -888,40 +881,22 @@ body {
 }
 
 /* =========================================================
-   CAROUSEL / MARQUEE
-   ========================================================= */
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.marquee-wrap {
-  overflow: hidden;
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 55s linear infinite;
-}
-
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-/* =========================================================
    ARTICLE BODY — rich text from Airticles HTML
    ========================================================= */
+/* Subtítulos do artigo em Playfair, a serifa dos títulos do site (hero,
+   método, etapas). h4 fica na sans: em 20px a serifa normal perde corpo. */
 .article-body h1,
 .article-body h2,
 .article-body h3,
 .article-body h4 {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
+  font-style: normal;
   font-weight: 400;
   color: var(--brand-navy);
   line-height: 1.2;
-  margin: var(--s-10) 0 var(--s-4);
+  margin: var(--s-12) 0 var(--s-4);
 }
+.article-body h4 { font-family: var(--font-display); font-weight: 500; }
 .article-body h1 { font-size: var(--fs-40); }
 .article-body h2 { font-size: var(--fs-32); }
 .article-body h3 { font-size: var(--fs-24); }
@@ -1150,47 +1125,11 @@ body {
 }
 
 /* =========================================================
-   MEGAPROJETOS — esteira infinita, /portobelo
+   MEGAPROJETOS — grade, /portobelo
    ========================================================= */
-/* Mesmo mecanismo da esteira de etapas da home: a lista é renderizada duas
-   vezes e a animação anda até -50%, que é exatamente o fim da primeira volta,
-   então o salto de volta ao zero cai sobre um quadro idêntico. Reaproveita o
-   @keyframes marquee.
-
-   Não reaproveita as classes .etapas-*: aquelas carregam a largura de 360px, o
-   cartão sobre navy e a pilha sticky do mobile, e nada disso serve aqui.
-
-   Substituiu o .pb-glow, que acendia o contorno dourado de um card por vez num
-   rodízio de 21s. A borda cinza dos cards morava naquela regra e voltou aqui. */
-.mega-carrossel {
-  overflow: hidden;
-  /* Respiro para a sombra .lift dos cards, que o overflow cortaria rente. */
-  padding-block: var(--s-5);
-  /* Dissolve nas bordas em vez de cortar reto, como a esteira da home. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
-}
-
-.mega-track {
-  display: flex;
-  align-items: stretch;
-  width: max-content;
-  /* Uma volta mede 7 × (320 + 16) = 2352px. Em 40s dá ~59px/s, o mesmo passo da
-     esteira de etapas. */
-  animation: marquee 40s linear infinite;
-}
-
-/* Para conseguir ler: congela enquanto o ponteiro está sobre ela. */
-.mega-carrossel:hover .mega-track {
-  animation-play-state: paused;
-}
-
-/* O respiro entre os cards é margin, e não gap na track: com gap, a metade da
-   largura total não coincide com o fim da primeira volta e o laço pula. */
+/* Os sete projetos numa grade parada (era uma esteira infinita, como a das
+   etapas da home, que também saiu). */
 .mega-card {
-  flex: none;
-  width: 320px;
-  margin-right: var(--s-4);
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -1198,21 +1137,8 @@ body {
   border: var(--line-1) solid rgba(0, 16, 49, 0.1);
 }
 
-/* Sem movimento a esteira vira uma régua rolável: o track continua mais largo
-   que a tela, então os sete seguem alcançáveis no dedo ou no trackpad. */
-@media (prefers-reduced-motion: reduce) {
-  .mega-track { animation: none; }
-  .mega-carrossel {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
 @media (max-width: 640px) {
-  .mega-card {
-    width: 260px;
-    padding: var(--s-6) var(--s-5);
-  }
+  .mega-card { padding: var(--s-6) var(--s-5); }
 }
 
 /* Slider do simulador do /ari.
@@ -1494,42 +1420,74 @@ body {
 /* =========================================================
    REVEAL, fade-in das dobras ao entrar na tela
    ========================================================= */
-/* O estado inicial vive aqui, e nao no JS: .reveal ja sai no HTML renderizado
-   no servidor, entao a dobra nunca chega a piscar visivel antes de o observer
-   rodar. .is-in e a unica coisa que o RevealObserver acrescenta. */
-.reveal {
+/* Só dois tipos de elemento animam ao entrar: a hero de cada página
+   (.reveal--fade) e o momento da home, as cinco seções das etapas
+   (.reveal--momento), que sobem uma a uma conforme a rolagem. As outras
+   dobras continuam marcadas com .reveal, mas aparecem prontas: o fade em toda
+   seção do site repetia o mesmo efeito dez vezes por página e deixava de ser
+   notado. A skill de taste pede a entrada da hero e um ou dois momentos.
+
+   O estado inicial vive aqui, e não no JS: a classe já sai no HTML renderizado
+   no servidor, então nada pisca visível antes de o observer rodar. .is-in é a
+   única coisa que o RevealObserver acrescenta. */
+.reveal--fade,
+.reveal--momento {
   opacity: 0;
-  transform: translateY(16px);
-  /* Mesma duracao e curva do credFadeUp, que ja era o fade-up do site. */
   transition:
     opacity var(--dur-3) var(--ease-out),
     transform var(--dur-3) var(--ease-out);
 }
 
-/* Heros: fade sem deslocamento. Elas ocupam a dobra inteira e nascem coladas no
-   header por margin-top negativo, entao 16px de subida abririam uma faixa do
-   fundo do body no topo durante a animacao. */
-.reveal--fade {
-  transform: none;
+/* O momento sobe 16px enquanto aparece. As heros só fazem fade, sem
+   deslocamento: nascem coladas no header por margin-top negativo, e uma
+   subida abriria uma faixa do fundo do body no topo durante a animação. */
+.reveal--momento {
+  transform: translateY(16px);
 }
 
-.reveal.is-in {
+.reveal--fade.is-in,
+.reveal--momento.is-in {
   opacity: 1;
   transform: none;
 }
 
-/* Sem JS o observer nunca roda, e opacity 0 esconderia a pagina inteira. */
+/* Sem JS o observer nunca roda, e opacity 0 esconderia o conteúdo. */
 @media (scripting: none) {
-  .reveal {
+  .reveal--fade,
+  .reveal--momento {
     opacity: 1;
     transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal--fade,
+  .reveal--momento {
     opacity: 1;
     transform: none;
     transition: none;
   }
+}
+
+/* =========================================================
+   MOVIMENTO REDUZIDO — o que ainda corria em laço
+   ========================================================= */
+/* Quem desliga as animações no sistema já via as dobras, a esteira do
+   /portobelo e o brilho das pills paradas. Faltavam os laços abaixo, que
+   rodavam para sempre do mesmo jeito. */
+@media (prefers-reduced-motion: reduce) {
+  /* "rentabilidade" fica no dourado da marca, sem a faixa de brilho. Na
+     posição 100% a faixa clara está fora da caixa, então só a rampa aparece. */
+  .text-gold-hero {
+    animation: none;
+    background-position: 100% center, center;
+  }
+
+  /* O anel que pulsa em volta do botão do WhatsApp some; o botão fica. */
+  .wa-float::before {
+    animation: none;
+    display: none;
+  }
+
+  .cred-card { animation: none; }
 }

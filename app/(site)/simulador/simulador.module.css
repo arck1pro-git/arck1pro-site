@@ -1,0 +1,150 @@
+/* /simulador no desenho da salte.app: controles num card de 24px, prazos
+   numa tabela limpa de linhas finas, números tabulares. */
+
+.main {
+  margin-top: calc(var(--header-h) * -1);
+  position: relative;
+  background: #ffffff;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.controles {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 768px) {
+  .controles { grid-template-columns: 1.4fr 1fr; gap: 56px; }
+}
+
+.rotulo { margin-bottom: 12px; }
+
+.valor {
+  font-family: var(--ds-titulo);
+  font-size: clamp(34px, 5vw, 44px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ds-tinta);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+/* Slider: trilha fina em degradê de duas paradas cortado em --pos. */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin-top: 24px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--brand-navy) 0 var(--pos, 0%),
+    rgba(11, 15, 25, 0.1) var(--pos, 0%) 100%
+  );
+  cursor: pointer;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 0 0 1px rgba(11, 15, 25, 0.14), 0 2px 6px rgba(11, 15, 25, 0.16);
+  cursor: pointer;
+}
+.range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 0 0 1px rgba(11, 15, 25, 0.14), 0 2px 6px rgba(11, 15, 25, 0.16);
+  cursor: pointer;
+}
+.range::-moz-range-track { height: 4px; background: transparent; }
+.range:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 8px; }
+
+.escala {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.segmento {
+  display: flex;
+  gap: 8px;
+}
+.segmento > button { flex: 1; }
+.opcao { height: 48px; }
+.opcaoAtiva:hover { transform: none; }
+
+.nota { margin: 12px 0 0; }
+
+/* Tabela dentro de um card de 24px. */
+.tabelaCard {
+  border-radius: var(--ds-raio);
+  background: var(--ds-fundo-cinza);
+  padding: 8px clamp(8px, 2vw, 16px);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tabelaCard:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 3px; }
+
+.tabela {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.tabela th,
+.tabela td {
+  padding: 20px 16px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ds-linha);
+  white-space: nowrap;
+}
+.tabela tbody tr:last-child th,
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela thead th {
+  padding-block: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-cinza-2);
+}
+.tabela tbody th {
+  font-family: var(--ds-titulo);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ds-tinta);
+}
+.tabela td {
+  font-size: 15px;
+  color: var(--ds-cinza);
+}
+.tabela .destaque {
+  color: var(--ds-tinta);
+  font-weight: 600;
+}
+.tabela .num { text-align: right; }
+
+@media (max-width: 640px) {
+  .tabela th,
+  .tabela td { padding: 16px 12px; font-size: 14px; }
+}
+
+.isento {
+  margin: 12px 0 0;
+  text-align: center;
+}

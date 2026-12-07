@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Aviso de cookies com escolha granular (LGPD), separando categorias
@@ -57,53 +57,84 @@ export default function CookieConsent() {
     setVisible(false);
   }
 
+  // Altura da barra em --cookie-h, no <html>: o botão do WhatsApp e a pausa
+  // do vídeo da hero sobem por essa altura enquanto a barra está aberta, em
+  // vez de ficarem escondidos atrás dela. Ao fechar, volta a 0.
+  const barraRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const raiz = document.documentElement;
+    const barra = barraRef.current;
+    if (!visible || !barra) {
+      raiz.style.setProperty("--cookie-h", "0px");
+      return;
+    }
+    const medir = () => raiz.style.setProperty("--cookie-h", `${barra.offsetHeight}px`);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(barra);
+    return () => {
+      ro.disconnect();
+      raiz.style.setProperty("--cookie-h", "0px");
+    };
+  }, [visible, customizing]);
+
   if (!visible) return null;
 
+  // Barra fina no pé da tela, de ponta a ponta, como o aviso do site da
+  // AMAAN. Era um card de 560px centrado embaixo, que no desktop cobria o
+  // segundo botão da hero e no celular ocupava ~40% da tela, com um botão por
+  // linha. O título virou a abertura em negrito do próprio texto, e o
+  // "Personalizar" virou link, para os dois botões caberem numa linha.
   return (
     <div
       role="dialog"
       aria-modal="false"
       aria-label="Aviso de cookies"
+      ref={barraRef}
       className="font-sans"
       style={{
         position: "fixed",
-        left: "var(--s-4)",
-        right: "var(--s-4)",
-        bottom: "var(--s-4)",
+        left: 0,
+        right: 0,
+        bottom: 0,
         zIndex: 300,
-        maxWidth: 560,
-        marginInline: "auto",
-        background: "rgba(0,16,49,0.96)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        color: "var(--brand-cream)",
-        border: "1px solid rgba(236,235,231,0.14)",
-        borderRadius: 20,
-        boxShadow: "0 16px 48px rgba(0,0,0,0.45)",
-        padding: "var(--s-6)",
+        background: "rgba(255,255,255,0.97)",
+        backdropFilter: "blur(20px) saturate(160%)",
+        WebkitBackdropFilter: "blur(20px) saturate(160%)",
+        color: "var(--ds-tinta)",
+        borderTop: "1px solid var(--ds-linha)",
+        boxShadow: "0 -12px 40px -12px rgba(11,15,25,0.18)",
+        // Mesma borda do conteúdo do site (header e .container de 1280px).
+        padding: "var(--s-4) max(var(--s-6), calc((100% - 1280px) / 2))",
       }}
     >
-      <p
-        className="font-display"
-        style={{ fontSize: "var(--fs-15)", fontWeight: 500, margin: "0 0 var(--s-2)" }}
+      {/* Texto e botões lado a lado no desktop. Ao personalizar, empilha: as
+          três opções precisam da largura toda entre o texto e os botões. */}
+      <div
+        className={`flex flex-col gap-3 ${customizing ? "" : "lg:flex-row lg:items-center lg:gap-10"}`}
       >
-        Privacidade e cookies
-      </p>
       <p
         style={{
           fontSize: "var(--fs-13)",
-          lineHeight: 1.65,
-          color: "rgba(236,235,231,0.72)",
+          lineHeight: 1.55,
+          color: "var(--ds-cinza)",
           margin: 0,
+          flex: 1,
         }}
       >
+        <strong style={{ color: "var(--ds-tinta)", fontWeight: 600 }}>Privacidade e cookies.</strong>{" "}
         Utilizamos cookies essenciais para o funcionamento do site e, com a sua
-        autorização, cookies de análise e de marketing. Você pode escolher o que
-        permitir e revisar essa escolha a qualquer momento.
+        autorização, cookies de análise e de marketing.
+        {/* A última frase só aparece do desktop para cima: no telefone o link
+            "Personalizar" já diz que dá para escolher, e duas linhas a menos
+            deixam a barra mais baixa sobre a hero. */}
+        <span className="hidden lg:inline">
+          {" "}Você pode escolher o que permitir e revisar essa escolha a qualquer momento.
+        </span>
       </p>
 
       {customizing && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-3)", marginTop: "var(--s-5)" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-3)" }}>
           <label style={{ display: "flex", gap: "var(--s-3)", alignItems: "flex-start", opacity: 0.7 }}>
             <input type="checkbox" checked disabled aria-label="Cookies essenciais (sempre ativos)" style={{ marginTop: 3 }} />
             <span style={{ fontSize: "var(--fs-13)", lineHeight: 1.5 }}>
@@ -139,14 +170,16 @@ export default function CookieConsent() {
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "var(--s-3)",
-          marginTop: "var(--s-5)",
+          alignItems: "center",
+          gap: "var(--s-2) var(--s-3)",
+          flexShrink: 0,
         }}
       >
         {customizing ? (
           <button
             type="button"
-            className="btn btn--gold btn--sm"
+            className="ds-pill"
+            style={{ height: 40, fontSize: 14 }}
             onClick={() => save({ analytics, marketing })}
           >
             Salvar preferências
@@ -155,27 +188,41 @@ export default function CookieConsent() {
           <>
             <button
               type="button"
-              className="btn btn--gold btn--sm"
+              className="ds-pill"
+              style={{ height: 40, fontSize: 14 }}
               onClick={() => save({ analytics: true, marketing: true })}
             >
               Aceitar todos
             </button>
             <button
               type="button"
-              className="btn btn--ghost-inv btn--sm"
+              className="ds-pill ds-pill--claro"
+              style={{ height: 40, fontSize: 14 }}
               onClick={() => save({ analytics: false, marketing: false })}
             >
               Rejeitar não essenciais
             </button>
           </>
         )}
+        {/* Link de texto, e não um terceiro botão. */}
         <button
           type="button"
-          className="btn btn--ghost-inv btn--sm"
           onClick={() => setCustomizing((v) => !v)}
+          style={{
+            background: "none",
+            border: "none",
+            padding: "var(--s-2) var(--s-1)",
+            color: "var(--ds-cinza)",
+            fontSize: "var(--fs-13)",
+            textDecoration: "underline",
+            textUnderlineOffset: 3,
+            cursor: "pointer",
+            fontFamily: "inherit",
+          }}
         >
           {customizing ? "Voltar" : "Personalizar"}
         </button>
+      </div>
       </div>
     </div>
   );

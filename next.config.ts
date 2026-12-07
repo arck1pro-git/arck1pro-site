@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import {
+  HOST_CANONICO,
+  PAGINAS_ANTIGAS,
+  POSTS_APOSENTADOS,
+} from "./lib/redirecionamentos";
 
 // Cabeçalhos de segurança aplicados a todas as rotas.
 const securityHeaders = [
@@ -45,6 +50,51 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
+  },
+
+  // `permanent: true` emite 308, que é o 301 preservando o método. Toda URL
+  // aqui tinha tráfego, link ou citação e respondia 404 — 404 com histórico é
+  // autoridade jogada fora.
+  async redirects() {
+    return [
+      // Páginas .html do site anterior.
+      ...PAGINAS_ANTIGAS.map(({ origem, destino }) => ({
+        source: origem,
+        destination: destino,
+        permanent: true,
+      })),
+
+      // Listagem de empreendimentos do site anterior, sem o .html.
+      { source: '/empreendimentos', destination: '/portobelo', permanent: true },
+
+      // /contato respondia 404 com 17 impressões na posição 2,5. O formulário
+      // e os canais vivem no rodapé, que já tem id="contato".
+      { source: '/contato', destination: '/#contato', permanent: true },
+
+      // Posts que saíram do CMS. Cada um redireciona pelo id da URL antiga,
+      // pelo id com slug na cauda e pelo próprio slug.
+      ...POSTS_APOSENTADOS.flatMap(({ id, slug, destino }) => [
+        { source: `/blog/${id}`, destination: destino, permanent: true },
+        { source: `/blog/${id}/:resto*`, destination: destino, permanent: true },
+        ...(slug
+          ? [{ source: `/blog/${slug}`, destination: destino, permanent: true }]
+          : []),
+      ]),
+
+      // Host canônico. O www respondia com 307, que não consolida sinal e não
+      // é cacheado — daí os dois hosts aparecerem lado a lado no Search
+      // Console, com 48 URLs indexadas no www.
+      //
+      // ATENÇÃO: se o www estiver configurado como redirecionamento de domínio
+      // no painel da Vercel, a plataforma responde antes da aplicação e esta
+      // regra nunca roda. Nesse caso o 308 tem de ser marcado lá.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: `www.${HOST_CANONICO}` }],
+        destination: `https://${HOST_CANONICO}/:path*`,
+        permanent: true,
+      },
+    ];
   },
 };
 

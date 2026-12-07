@@ -12,7 +12,10 @@ export default function WhatsappFloat() {
       style={{
         position: "fixed",
         right: "var(--s-6)",
-        bottom: "var(--s-6)",
+        // Sobe acima da barra de cookies enquanto ela está aberta
+        // (--cookie-h vem do CookieConsent; 0 quando fechada).
+        bottom: "calc(var(--s-6) + var(--cookie-h, 0px))",
+        transition: "bottom var(--dur-2) var(--ease-out)",
         zIndex: 200,
         width: 60,
         height: 60,

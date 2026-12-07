@@ -1,203 +1,123 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import ContactModal from "./ContactModal";
-import { ArrowUpRight } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
+import { AVISO_REGULATORIO } from "@/lib/site";
+import s from "./footer.module.css";
 
-type ModalRole = "investidor";
+// Rodapé no desenho do rodapé da salte.app: um cartão de cantos de cima
+// arredondados, com a chamada à esquerda e as colunas de links à direita, a
+// barra legal embaixo e a marca gigante cortada no pé. Cartão navy sobre o
+// cinza-claro da última seção, como foi pedido.
 
-const CONTATOS: { texto: string; href?: string }[] = [
-  { texto: "atendimento@arck1pro.com.br" },
-  { texto: "(47) 9 9200-6498", href: WHATSAPP_URL },
-  { texto: "@arck1pro" },
+const INSTAGRAM = "https://instagram.com/arck1pro";
+
+type LinkRodape = { label: string; href: string; externo?: boolean };
+
+const COLUNAS: { titulo: string; links: LinkRodape[] }[] = [
+  {
+    titulo: "O negócio",
+    links: [
+      { label: "ARI", href: "/ari" },
+      { label: "Porto Belo", href: "/portobelo" },
+      { label: "Blog", href: "/blog" },
+    ],
+  },
+  {
+    titulo: "Sobre",
+    links: [
+      { label: "Nossa história", href: "/sobre" },
+      { label: "Confiança", href: "/confianca" },
+    ],
+  },
+  {
+    titulo: "Contato",
+    links: [
+      { label: "(47) 9 9200-6498", href: WHATSAPP_URL, externo: true },
+      { label: "atendimento@arck1pro.com.br", href: "mailto:atendimento@arck1pro.com.br" },
+      { label: "Instagram", href: INSTAGRAM, externo: true },
+    ],
+  },
 ];
 
 export default function Footer() {
-  const [modalRole, setModalRole] = useState<ModalRole | null>(null);
+  const [modalAberto, setModalAberto] = useState(false);
 
   return (
-    <footer
-      id="contato"
-      className="relative z-0 font-display"
-      style={{
-        // Mesmo fundo da section de artigos: o radial navy diluído no canto
-        // inferior direito, sobre o branco do --surface, com a textura de grão
-        // por cima. Saíram junto a footerold.png, os três véus pretos empilhados
-        // e o vignette inset — era tudo geometria da versão escura.
-        //
-        // Os raios não são os 55%/55% do blog: a elipse é medida sobre o próprio
-        // elemento, e o rodapé é bem mais baixo que a section de artigos. Com a
-        // mesma porcentagem a mancha virava uma faixa achatada colada no canto.
-        // 60%/100% devolve a ela a mesma altura aparente, e o 0.16 compensa o
-        // fato de que aqui ela se espalha por mais área.
-        background:
-          'radial-gradient(ellipse 60% 100% at 100% 100%, rgba(0,16,49,0.16) 0%, transparent 100%), var(--surface)',
-        color: "#000000",
-        overflowX: "hidden",
-      }}
-    >
-      {/* Grão em z-index 0: os blocos de conteúdo abaixo precisam de
-          position:relative, senão um elemento posicionado passa por cima deles. */}
-      <div aria-hidden className="grao" />
-
-      {/* Conversão final */}
-      <div
-        className="container relative"
-        style={{
-          padding: "var(--s-16) var(--s-6)",
-          display: "flex",
-          flexDirection: "column",
-          gap: "var(--s-10)",
-        }}
-      >
-        <div style={{ maxWidth: 560, margin: "0 auto", width: "100%", textAlign: "center" }}>
-          <p
-            className="font-display"
-            style={{
-              // Era var(--fs-24), fixo em 24px. Agora escala até 40px, tamanho
-              // de chamada e não de rótulo.
-              fontSize: "clamp(28px, 3.2vw, 40px)",
-              fontWeight: 300,
-              lineHeight: 1.15,
-              letterSpacing: "-0.015em",
-              marginBottom: "var(--s-4)",
-            }}
-          >
-            {/* .text-gold-soft e não .text-gold-grad: aquela rampa vertical
-                começa no #fae394 e o topo do "1" sumiria contra o branco. */}
-            Fale com a ARCK<span className="text-gold-soft" style={{ fontWeight: 600 }}>1</span>PRO
-          </p>
-          <p
-            className="font-sans"
-            style={{
-              fontSize: "var(--fs-14)",
-              lineHeight: 1.65,
-              marginBottom: "var(--s-6)",
-            }}
-          >
-            Diga quem você é e damos sequência à sua qualificação.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--s-3)", justifyContent: "center" }}>
-            <button type="button" className="btn btn--gold" onClick={() => setModalRole("investidor")}>
-              Sou investidor <ArrowUpRight className="arrow" size={16} strokeWidth={2} aria-hidden />
+    <div className={s.fundo}>
+      <footer id="contato" className={s.rodape}>
+        <div className={s.grade}>
+          <div className={s.chamada}>
+            <p className={s.chamadaTitulo}>
+              Fale com a ARCK1PRO.
+              <span> Damos sequência à sua qualificação.</span>
+            </p>
+            <button type="button" className={s.cta} onClick={() => setModalAberto(true)}>
+              Quero me qualificar <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* Divisor — tinta escura agora que a superfície é clara */}
-      <div style={{ position: "relative", borderTop: "var(--hairline) solid rgba(0,0,0,0.12)" }} />
-
-      {/* Footer Grid */}
-      <div
-        className="container relative grid grid-cols-1 lg:grid-cols-4 gap-10"
-        style={{
-          padding: "var(--s-12) var(--s-6)",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-5)" }}>
-          <span
-            className="font-carla"
-            style={{
-              fontSize: "var(--fs-24)",
-              fontWeight: 400,
-            }}
-          >
-            ARCK<span className="text-gold-soft">1</span>PRO
-          </span>
-
-          <p
-            className="font-display"
-            style={{
-              fontSize: "var(--fs-14)",
-              lineHeight: 1.65,
-              maxWidth: 280,
-            }}
-          >
-            Primeira estruturadora de incorporações do litoral catarinense.
-            <br />
-            20 anos de história
-            <br />
-            +350 empreendimentos desenvolvidos
-          </p>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-4)" }}>
-          <p
-            className="font-display text-base"
-            style={{
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-            }}
-          >
-            Contato
-          </p>
-
-          {/* Só o telefone tem href: ele é o botão de WhatsApp do rodapé, e abre
-              a mesma conversa do ícone do header e do botão flutuante. E-mail e
-              @ seguem como texto. */}
-          {CONTATOS.map(({ texto, href }) => {
-            const estilo = {
-              fontSize: "var(--fs-13)",
-              wordBreak: "break-all",
-            } as const;
-
-            return href ? (
-              <a
-                key={texto}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Falar no WhatsApp"
-                className="font-display"
-                // color inherit e sem sublinhado: o rodapé não tem outro link
-                // para servir de referência, e o azul padrão do browser brigaria
-                // com o preto do bloco.
-                style={{ ...estilo, color: "inherit", textDecoration: "none", width: "fit-content" }}
-              >
-                {texto}
-              </a>
-            ) : (
-              <span key={texto} className="font-display" style={estilo}>
-                {texto}
-              </span>
-            );
-          })}
+          <nav className={s.colunas} aria-label="Rodapé">
+            {COLUNAS.map((col) => (
+              <div key={col.titulo}>
+                <p className={s.colunaTitulo}>{col.titulo}</p>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      {l.externo ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className={s.link}>
+                          {l.label} <span aria-hidden>↗</span>
+                        </a>
+                      ) : l.href.startsWith("mailto:") ? (
+                        <a href={l.href} className={s.link}>
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href} className={s.link}>
+                          {l.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <p className={s.colunaTitulo}>Endereço</p>
+              <address className={s.endereco}>
+                Av. João Manoel Jacques, 160
+                <br />
+                Sala 1Z · Balneário Perequê
+                <br />
+                Porto Belo, SC
+              </address>
+            </div>
+          </nav>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-4)" }}>
-          <p
-            className="font-display text-base"
-            style={{
-              letterSpacing: "0.15em",
-              textTransform: "uppercase",
-            }}
+        <div className={s.legal}>
+          <div>
+            <p>© {new Date().getFullYear()} ARCK1PRO · Primeira estruturadora de incorporações do litoral catarinense.</p>
+            <p className={s.aviso}>{AVISO_REGULATORIO}</p>
+          </div>
+          <button
+            type="button"
+            className={s.topo}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
-            Endereço
-          </p>
-
-          <p
-            className="font-display"
-            style={{
-              fontSize: "var(--fs-13)",
-              lineHeight: 1.7,
-            }}
-          >
-            Av. João Manoel Jacques, 160
-            <br />
-            Sala 1Z · Balneário Perequê
-            <br />
-            Porto Belo — SC
-          </p>
+            Voltar ao topo <ArrowUp size={14} strokeWidth={2} aria-hidden />
+          </button>
         </div>
-      </div>
 
-      <ContactModal
-        open={modalRole !== null}
-        role={modalRole}
-        onClose={() => setModalRole(null)}
-      />
-    </footer>
+        <p aria-hidden className={s.marca}>
+          ARCK<span>1</span>PRO
+        </p>
+
+        <ContactModal open={modalAberto} role={modalAberto ? "investidor" : null} onClose={() => setModalAberto(false)} />
+      </footer>
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next'
-
-const SITE_URL = 'https://arck1pro.com.br'
+import { SITE_URL } from '@/lib/site'
 
 // Robôs de busca conversacional / IA generativa autorizados a indexar e citar.
 const aiUserAgents = [

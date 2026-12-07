@@ -1,0 +1,193 @@
+/* /confianca no desenho da salte.app: seções brancas e cinza-claro alternadas,
+   cards de 24px sem sombra, um trilho para as verificações e uma faixa navy
+   só no fecho. */
+
+.ancora { scroll-margin-top: var(--header-h, 58px); }
+
+/* Ação secundária sobre fundo escuro: pílula com contorno branco. */
+.pillContorno {
+  background: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.pillContorno:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+/* Links no meio do texto. */
+.link {
+  color: var(--ds-tinta);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--brand-gold), transparent 20%);
+}
+.link:hover { text-decoration-color: currentColor; }
+.link:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 2px; border-radius: 2px; }
+
+.cabeca {
+  max-width: 760px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+
+/* ---- Resposta direta ---- */
+.resposta {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .resposta {
+    grid-template-columns: 7fr 5fr;
+    gap: 80px;
+  }
+}
+.respostaCurta {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 1.6vw, 20px);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--ds-tinta);
+}
+.respostaCurta strong { font-weight: 600; }
+
+/* ---- Camadas de proteção ---- */
+.camadas {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 768px) {
+  .camadas { grid-template-columns: 1fr 1fr; }
+}
+.camada {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.camadaTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.camadaTopo :global(.ds-icone) { margin-bottom: 0; }
+
+/* ---- Duas colunas: título fixo à esquerda, lista à direita ---- */
+.duasColunas {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .duasColunas {
+    grid-template-columns: 5fr 7fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .lateral {
+    position: sticky;
+    top: calc(var(--header-h, 58px) + 32px);
+  }
+}
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---- Verificações: trilho vertical com nós numerados ---- */
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.passo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-bottom: 36px;
+}
+.passo:last-child { padding-bottom: 0; }
+.passo:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15.5px;
+  top: 36px;
+  bottom: 4px;
+  width: 1px;
+  background: rgba(0, 16, 49, 0.12);
+}
+.numero {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(0, 16, 49, 0.16);
+  font-family: var(--ds-titulo);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-tinta);
+}
+.passoCorpo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+/* ---- Riscos ---- */
+.riscos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.risco {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 20px;
+}
+.risco :global(.ds-icone) { margin-bottom: 0; }
+.riscoCorpo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+@media (max-width: 479px) {
+  .risco { grid-template-columns: 1fr; row-gap: 16px; }
+  .riscoCorpo { padding-top: 0; }
+}
+
+/* ---- Fecho: faixa cinza-clara de 32px (o rodapé navy logo abaixo já é o bloco escuro) ---- */
+.fecho { margin-top: clamp(80px, 9vw, 112px); }
+.faixa {
+  border-radius: var(--ds-raio-g);
+  background: var(--ds-fundo-cinza);
+  color: var(--ds-tinta);
+  padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+.faixa h2 { max-width: 22ch; }
+.faixaTexto {
+  max-width: 640px;
+  color: var(--ds-cinza);
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.aviso {
+  max-width: 880px;
+  margin: 24px 0 0;
+}
+
+/* A secundária na mesma altura da primária. */
+.acoes :global(.ds-pill--claro) { height: 48px; padding: 0 24px; font-size: 15px; }

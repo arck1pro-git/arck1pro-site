@@ -1,0 +1,310 @@
+/* Blog no desenho da salte.app: listagem em grade de capas arredondadas,
+   busca em pílula, paginação em pílulas e o corpo do artigo como prosa de
+   leitura longa (medida de ~680px, Inter 18px, títulos em Plus Jakarta Sans). */
+
+.main {
+  margin-top: calc(var(--header-h) * -1);
+  position: relative;
+  background: #ffffff;
+}
+
+/* ---- Listagem ---- */
+.topo {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: clamp(40px, 5vw, 64px);
+}
+@media (min-width: 1024px) {
+  .topo {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 64px;
+  }
+}
+.topo .intro { max-width: 560px; }
+
+.busca {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  flex-shrink: 0;
+}
+.buscaIcone {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ds-cinza-2);
+  pointer-events: none;
+}
+.buscaCampo {
+  width: 100%;
+  height: 48px;
+  padding: 0 20px 0 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-fundo-cinza);
+  box-shadow: 0 0 0 1px var(--ds-linha);
+  color: var(--ds-tinta);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  transition: box-shadow var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.buscaCampo::placeholder { color: var(--ds-cinza-2); }
+.buscaCampo:hover { box-shadow: 0 0 0 1px rgba(11, 15, 25, 0.2); }
+.buscaCampo:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 3px;
+  background: #ffffff;
+}
+
+.cardMeta { margin: 6px 0 0; }
+
+.paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(48px, 6vw, 72px);
+}
+.pagina {
+  min-width: 40px;
+  padding: 0 14px;
+}
+.pagina[disabled] {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+  box-shadow: 0 0 0 1px var(--ds-linha);
+}
+.paginaAtiva {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  cursor: default;
+}
+.paginaAtiva:hover { transform: none; box-shadow: none; }
+
+/* Índice completo, em duas colunas de linhas finas. */
+.indice {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 40px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 768px) { .indice { grid-template-columns: 1fr 1fr; } }
+.indice li { border-top: 1px solid var(--ds-linha); }
+.indiceLink {
+  display: block;
+  padding: 16px 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--ds-tinta);
+  text-decoration: none;
+}
+.indiceLink:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.indiceLink:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 2px; border-radius: 4px; }
+.indiceLink time {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ds-cinza-2);
+}
+
+/* ---- Artigo ---- */
+.artigo {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.trilha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.trilha a { color: inherit; text-decoration: none; }
+.trilha a:hover { color: var(--ds-tinta); text-decoration: underline; text-underline-offset: 3px; }
+.trilha a:focus-visible { outline: 2px solid var(--brand-gold); outline-offset: 2px; border-radius: 4px; }
+
+.autoria { margin: 0 0 32px; }
+.autoria strong { font-weight: 600; color: var(--ds-tinta); }
+
+.capa {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--ds-raio);
+  background: var(--ds-fundo-cinza);
+  margin-bottom: clamp(40px, 5vw, 56px);
+}
+.capa img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Prosa: o HTML vem da Airticles, então tudo é estilizado por seletor de
+   descendente. O escopo .prosa vence as regras antigas do .article-body
+   (que segue no elemento por compatibilidade) por especificidade. */
+.prosa {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.75;
+  letter-spacing: -0.005em;
+  color: var(--ds-cinza);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.prosa > :first-child { margin-top: 0; }
+.prosa :global(p) { margin: 0 0 24px; }
+.prosa :global(strong),
+.prosa :global(b) { color: var(--ds-tinta); font-weight: 600; }
+
+.prosa :global(h1),
+.prosa :global(h2),
+.prosa :global(h3),
+.prosa :global(h4) {
+  font-family: var(--ds-titulo);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ds-tinta);
+  text-wrap: balance;
+  margin: 56px 0 16px;
+}
+.prosa :global(h1) { font-size: clamp(28px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.02em; }
+.prosa :global(h2) { font-size: clamp(24px, 3vw, 30px); line-height: 1.2; letter-spacing: -0.015em; }
+.prosa :global(h3) { font-size: 22px; line-height: 1.3; letter-spacing: -0.01em; margin-top: 40px; }
+.prosa :global(h4) { font-size: 18px; line-height: 1.4; margin-top: 32px; }
+
+.prosa :global(a) {
+  color: var(--brand-navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(0, 16, 49, 0.35);
+  transition: text-decoration-color var(--dur-1) var(--ease-out);
+}
+.prosa :global(a:hover) { text-decoration-color: var(--brand-navy); }
+.prosa :global(a:focus-visible) { outline: 2px solid var(--brand-gold); outline-offset: 2px; border-radius: 2px; }
+
+.prosa :global(ul),
+.prosa :global(ol) { padding-left: 24px; margin: 0 0 24px; }
+.prosa :global(li) { margin-bottom: 8px; padding-left: 4px; }
+.prosa :global(li::marker) { color: var(--ds-cinza-2); }
+
+.prosa :global(blockquote) {
+  margin: 40px 0;
+  padding: 4px 0 4px 24px;
+  border-left: 2px solid var(--ds-tinta);
+  background: none;
+  border-radius: 0;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--ds-tinta);
+}
+.prosa :global(blockquote p:last-child) { margin-bottom: 0; }
+
+.prosa :global(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+  margin: 40px 0;
+}
+.prosa :global(figure) { margin: 40px 0; }
+.prosa :global(figure img) { margin: 0; }
+.prosa :global(figcaption) { margin-top: 12px; font-size: 14px; color: var(--ds-cinza-2); }
+
+.prosa :global(hr) { border: 0; height: 1px; background: var(--ds-linha); margin: 48px 0; }
+
+.prosa :global(code) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  background: var(--ds-fundo-cinza);
+  box-shadow: 0 0 0 1px var(--ds-linha);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.prosa :global(pre) {
+  background: var(--ds-fundo-cinza);
+  color: var(--ds-tinta);
+  padding: 24px;
+  border-radius: 16px;
+  overflow-x: auto;
+  font-size: 14px;
+  margin: 32px 0;
+}
+.prosa :global(pre code) { background: transparent; box-shadow: none; padding: 0; }
+
+.prosa :global(table) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 32px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-overflow-scrolling: touch;
+}
+.prosa :global(th),
+.prosa :global(td) {
+  border: 0;
+  border-bottom: 1px solid var(--ds-linha);
+  padding: 12px 16px 12px 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prosa :global(th) {
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-cinza-2);
+}
+.prosa :global(td) { color: var(--ds-cinza); }
+
+/* Chamada no fim do texto. */
+.chamada {
+  margin-top: clamp(56px, 7vw, 80px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.chamada p a {
+  color: var(--brand-navy);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.chamadaAcoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.aviso {
+  margin: 8px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ds-linha);
+}
+
+.irmaos { margin-top: clamp(56px, 7vw, 80px); }
+.irmaos h2 { margin-bottom: 20px; }
+.irmaosLista { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--ds-linha); }
+.irmaosLista li { border-top: 1px solid var(--ds-linha); }
+
+.voltar { margin-top: 48px; }

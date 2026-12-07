@@ -1,8 +1,7 @@
 import type { MetadataRoute } from 'next'
-import { getPosts, postSlug } from '@/lib/airticles'
+import { getPublishedPosts, postDate, postSlug } from '@/lib/airticles'
 import { COMPARATIVOS } from '@/lib/comparativos'
-
-const SITE_URL = 'https://arck1pro.com.br'
+import { SITE_URL } from '@/lib/site'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
@@ -15,7 +14,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 1.0,
-      images: [`${SITE_URL}/hero.png`],
+      images: [`${SITE_URL}/og.jpg`],
+    },
+    {
+      url: `${SITE_URL}/confianca`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.9,
     },
     {
       url: `${SITE_URL}/ari`,
@@ -59,14 +64,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   // Posts do blog — falha em silêncio se a API estiver indisponível no build.
+  //
+  // getPublishedPosts percorre todas as páginas da API e descarta os
+  // agendados. Com o `limit: '200'` de antes a API devolvia só os 50
+  // primeiros, e os agendados entravam no sitemap com data de 2027.
   let postRoutes: MetadataRoute.Sitemap = []
   try {
-    const { items } = await getPosts({ limit: '200' })
+    const posts = await getPublishedPosts()
     // postSlug, e não post.id: o id só existe como atalho que redireciona para
     // o slug, e sitemap com URL que redireciona é URL desperdiçada.
-    postRoutes = items.map((post) => ({
+    postRoutes = posts.map((post) => ({
       url: `${SITE_URL}/blog/${postSlug(post)}`,
-      lastModified: post.updatedAt ? new Date(post.updatedAt) : now,
+      lastModified: new Date(post.updatedAt ?? postDate(post) ?? now),
       changeFrequency: 'monthly',
       priority: 0.6,
     }))

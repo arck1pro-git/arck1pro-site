@@ -84,7 +84,8 @@ export default function ContatoForm({
     backdropFilter: 'blur(6px)',
     color: dark ? 'var(--brand-cream)' : 'var(--text)',
     fontSize: 'var(--fs-15)',
-    outline: 'none',
+    // Sem `outline: 'none'`: o anel de foco dourado do globals.css é o único
+    // sinal de qual campo está ativo para quem preenche pelo teclado.
   }
 
   // Cor de placeholder para selects ainda não escolhidos
@@ -109,6 +110,9 @@ export default function ContatoForm({
   if (sent) {
     return (
       <div
+        // Anuncia a confirmação para leitor de tela: o formulário some e este
+        // bloco entra no lugar dele sem mudar o foco.
+        role="status"
         className="rounded-4xl"
         style={{
           maxWidth: 560,
@@ -158,6 +162,8 @@ export default function ContatoForm({
       {!lockRole && (
         <select
           required
+          aria-label="Perfil"
+          name="perfil"
           value={form.role}
           onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
           className="font-sans"
@@ -174,6 +180,9 @@ export default function ContatoForm({
       <input
         type="text"
         required
+        aria-label="Nome completo"
+        name="nome"
+        autoComplete="name"
         placeholder="Nome completo"
         value={form.name}
         onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -183,6 +192,10 @@ export default function ContatoForm({
       <input
         type="email"
         required
+        aria-label="E-mail"
+        name="email"
+        autoComplete="email"
+        spellCheck={false}
         placeholder="E-mail"
         value={form.email}
         onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -192,6 +205,10 @@ export default function ContatoForm({
       <input
         type="tel"
         required
+        aria-label="Telefone com DDD"
+        name="telefone"
+        autoComplete="tel"
+        inputMode="tel"
         placeholder="Telefone"
         value={form.phone}
         onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -202,6 +219,9 @@ export default function ContatoForm({
         <input
           type="text"
           required
+          aria-label="Estado"
+          name="estado"
+          autoComplete="address-level1"
           placeholder="Estado"
           value={form.estado}
           onChange={(e) => setForm({ ...form, estado: e.target.value })}
@@ -211,6 +231,9 @@ export default function ContatoForm({
         <input
           type="text"
           required
+          aria-label="Cidade"
+          name="cidade"
+          autoComplete="address-level2"
           placeholder="Cidade"
           value={form.cidade}
           onChange={(e) => setForm({ ...form, cidade: e.target.value })}
@@ -222,6 +245,8 @@ export default function ContatoForm({
         <>
           <select
             required
+            aria-label="Você já investe?"
+            name="ja_investe"
             value={form.alreadyInvests}
             onChange={(e) => setForm({ ...form, alreadyInvests: e.target.value })}
             className="font-sans"
@@ -242,6 +267,8 @@ export default function ContatoForm({
           </select>
           <select
             required
+            aria-label="Capital disponível para investir"
+            name="capital"
             value={form.investFrom}
             onChange={(e) => setForm({ ...form, investFrom: e.target.value })}
             className="font-sans"
@@ -269,7 +296,7 @@ export default function ContatoForm({
           cursor: sending ? 'default' : 'pointer',
         }}
       >
-        {submitLabel} <ArrowUpRight className="arrow" size={16} strokeWidth={2} aria-hidden />
+        {sending ? 'Enviando…' : submitLabel} <ArrowUpRight className="arrow" size={16} strokeWidth={2} aria-hidden />
       </button>
     </form>
   )

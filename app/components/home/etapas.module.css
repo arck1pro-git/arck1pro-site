@@ -1,0 +1,242 @@
+/* Etapas numa seção só, em fundo branco: lista à esquerda, texto da etapa
+   ativa à direita. */
+
+.secao {
+  scroll-margin-top: var(--header-h);
+}
+
+.grid {
+  display: grid;
+  gap: var(--s-10);
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: 5fr 7fr;
+    gap: 64px;
+    align-items: stretch;
+  }
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada etapa: trilho de 36px à esquerda e o texto ao lado. O espaço de baixo
+   é por onde o fio desce até o nó da próxima. */
+.item {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: var(--s-4);
+  align-items: start;
+  padding: 0 0 var(--s-8);
+  border: 0;
+  background: none;
+  color: var(--ds-cinza-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+li:last-child > .item {
+  padding-bottom: 0;
+}
+
+.item:hover,
+.itemAtivo {
+  color: var(--ds-tinta);
+}
+
+.item:focus-visible {
+  outline: var(--line-2) solid var(--brand-gold);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.trilho {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 36px;
+}
+
+/* Brilho dourado atrás do nó ativo, sumindo para baixo. */
+.brilho {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 120px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 227, 148, 0.55),
+    rgba(250, 227, 148, 0.18) 60%,
+    transparent
+  );
+  animation: aparece 0.5s var(--ease-out) both;
+}
+
+/* Fio cinza até o nó da próxima etapa; o dourado corre por dentro dele. */
+.fio {
+  position: absolute;
+  top: 29px;
+  bottom: -7px;
+  left: 16.5px;
+  width: 3px;
+  background: rgba(0, 16, 49, 0.1);
+  overflow: hidden;
+}
+
+.fioCheio {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--brand-gold-light), var(--brand-gold));
+}
+
+.fioEnchendo {
+  transform-origin: 50% 0;
+  animation: encher var(--intervalo, 10s) linear both;
+}
+
+.pausado {
+  animation-play-state: paused;
+}
+
+.no {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 16, 49, 0.2);
+  background: #ffffff;
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+
+.noFeito {
+  border-color: var(--brand-gold);
+}
+
+.noFim::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.textoItem {
+  grid-column: 2;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.nome {
+  font-family: var(--ds-titulo);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(0, 16, 49, 0.45);
+}
+
+@keyframes encher {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+.painel {
+  min-height: 22rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.painelConteudo {
+  animation: troca 0.5s var(--ease-out) both;
+}
+
+@keyframes troca {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.titulo {
+  font-family: var(--ds-titulo);
+  font-weight: 600;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.selo {
+  display: inline-block;
+  margin-top: var(--s-5);
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--gold-grad-h);
+  color: var(--brand-navy);
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.texto {
+  margin: var(--s-6) 0 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+  color: var(--ds-cinza);
+  max-width: 62ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painelConteudo {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .item {
+    padding-bottom: var(--s-6);
+  }
+  .texto {
+    font-size: var(--fs-16);
+  }
+  .painel {
+    min-height: 0;
+  }
+}

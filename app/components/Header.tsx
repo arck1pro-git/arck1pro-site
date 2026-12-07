@@ -37,11 +37,13 @@ function WhatsappIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-// A partir daqui o header deixa de ser transparente e vira branco.
-const SCROLL_PARA_SOLIDO = 24;
+// O header fica só no topo da página, sobre a hero, e rola junto com ela: não
+// acompanha a tela. Por isso é sempre o transparente, com o texto em creme.
+// A faixa branca (`solido`) continua aqui para voltar fácil, se precisar.
+const solido = false;
 
-// As seis rotas agrupadas em dois índices. Cada grupo é um botão com seta no
-// header; as rotas só aparecem ao abrir.
+// As rotas internas agrupadas em dois índices. Cada grupo é um botão com seta
+// no header; as rotas só aparecem ao abrir.
 const navGrupos = [
   {
     label: "O Negócio",
@@ -54,38 +56,53 @@ const navGrupos = [
     label: "Sobre",
     itens: [
       { label: "Nossa História", href: "/sobre" },
+      // A busca por reputação ("é confiável?", "golpe?", "riscos") já traz o
+      // site na primeira posição. Com o item no menu, a página que responde a
+      // isso recebe link de todas as rotas do site.
+      { label: "Confiança", href: "/confianca" },
       { label: "Blog", href: "/blog" },
     ],
   },
 ];
 
-// Vidro escuro compartilhado pelo dropdown do desktop e pelo painel mobile.
+// Superfície branca do dropdown do desktop e do painel mobile, no desenho dos
+// menus da salte.app: branco quase opaco, borda fina e sombra suave. Era um
+// vidro navy.
 const superficieMenu: React.CSSProperties = {
-  background: "rgba(0,16,49,0.92)",
-  backdropFilter: "blur(28px) saturate(160%)",
-  WebkitBackdropFilter: "blur(28px) saturate(160%)",
-  boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
+  background: "rgba(255,255,255,0.97)",
+  backdropFilter: "blur(20px) saturate(160%)",
+  WebkitBackdropFilter: "blur(20px) saturate(160%)",
+  boxShadow: "0 0 0 1px rgba(11,15,25,0.06), 0 16px 40px -8px rgba(11,15,25,0.25)",
 };
 
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [solido, setSolido] = useState(false);
   // Qual grupo está aberto (pelo label). Um de cada vez, no desktop e no mobile.
   const [grupoAberto, setGrupoAberto] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // Fecha o dropdown ao clicar fora do header ou no Esc. Só monta os listeners
-  // enquanto há algo aberto, para não escutar a página inteira à toa.
+  // Fecha o dropdown e o menu mobile ao clicar fora do header ou no Esc. Só
+  // monta os listeners enquanto há algo aberto, para não escutar a página
+  // inteira à toa. O menu mobile ficava de fora: só fechava pelo próprio botão.
   useEffect(() => {
-    if (!grupoAberto) return;
+    if (!grupoAberto && !open) return;
 
     const aoClicarFora = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setGrupoAberto(null);
+        setOpen(false);
       }
     };
     const aoTeclar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setGrupoAberto(null);
+      if (e.key !== "Escape") return;
+      setGrupoAberto(null);
+      if (open) {
+        setOpen(false);
+        // Devolve o foco ao botão das três barras: o painel some e, sem isto,
+        // o foco cairia no <body> e o Tab recomeçaria do topo da página.
+        toggleRef.current?.focus();
+      }
     };
 
     document.addEventListener("mousedown", aoClicarFora);
@@ -94,36 +111,16 @@ export default function Header() {
       document.removeEventListener("mousedown", aoClicarFora);
       document.removeEventListener("keydown", aoTeclar);
     };
-  }, [grupoAberto]);
+  }, [grupoAberto, open]);
 
-  useEffect(() => {
-    let rafId = 0;
+  // Duas cores, como o header da AMAAN: creme sobre o vídeo da hero, enquanto o
+  // header ainda é transparente, e navy quando ele vira a faixa branca, depois
+  // de rolar.
+  const corTexto = solido ? "var(--brand-navy)" : "var(--brand-cream)";
 
-    // Booleano, não valor contínuo: o React descarta o setState quando o valor
-    // não muda, então isso só re-renderiza ao cruzar o limiar.
-    const tick = () => setSolido(window.scrollY > SCROLL_PARA_SOLIDO);
-
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(tick);
-    };
-
-    tick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  // Creme nos dois estados: o header rolado deixou de ser branco e passou a usar
-  // o mesmo degradê navy da section de explicação, então não há mais inversão.
-  const corTexto = "var(--brand-cream)";
-
-  // Barras brancas sobre a foto. No header branco elas viram navy — brancas ali
-  // seriam invisíveis.
+  // Separadores "|": brancos sobre o vídeo, navy translúcido na faixa branca.
   const estiloBarra: React.CSSProperties = {
-    color: "#ffffff",
+    color: solido ? "rgba(0, 16, 49, 0.3)" : "#ffffff",
     fontSize: "var(--fs-12)",
     fontWeight: 400,
     userSelect: "none",
@@ -154,15 +151,20 @@ export default function Header() {
     <header
       ref={headerRef}
       style={{
-        position: "sticky",
-        top: 0,
+        position: "relative",
         zIndex: 100,
         height: "var(--header-h)",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         gap: "var(--s-8)",
-        padding: "0 var(--s-6)",
+        // Logo e ícones na mesma borda do conteúdo (.container de 1280px):
+        // com o texto das dobras alinhado à esquerda, o logo a 24px da borda
+        // da tela e o título a 80px liam como dois alinhamentos. Abaixo de
+        // 1328px de largura o max() devolve os 24px de sempre. O % do padding
+        // é medido sobre a largura do <body>, então a conta ignora a barra de
+        // rolagem, como o próprio .container.
+        padding: "0 max(var(--s-6), calc((100% - 1280px) / 2))",
         boxShadow: solido
           ? "0 4px 20px rgba(0,16,49,0.10)"
           : "0 4px 20px rgba(0,16,49,0)",
@@ -171,7 +173,12 @@ export default function Header() {
     >
       {/* O fundo é uma camada própria: animar a opacidade dela dá a mesma transição
           suave que o backgroundColor dava antes. z-index -1 a mantém atrás do
-          conteúdo, dentro do stacking context do próprio header (z-index 100). */}
+          conteúdo, dentro do stacking context do próprio header (z-index 100).
+
+          Faixa branca quase opaca com um leve desfoque, como o header da
+          AMAAN depois de rolar; o texto troca para navy junto (corTexto). Já
+          foi branco a 20% com o texto em creme, que sumia sobre as seções
+          claras, e depois vidro navy. */}
       <div
         aria-hidden
         style={{
@@ -179,7 +186,9 @@ export default function Header() {
           inset: 0,
           zIndex: -1,
           pointerEvents: "none",
-          background: "rgba(255, 255, 255, 0.2)",
+          background: "rgba(255, 255, 255, 0.94)",
+          backdropFilter: "blur(20px) saturate(160%)",
+          WebkitBackdropFilter: "blur(20px) saturate(160%)",
           opacity: solido ? 1 : 0,
           transition: "opacity 450ms var(--ease-out)",
         }}
@@ -198,7 +207,9 @@ export default function Header() {
           transition: "color 450ms var(--ease-out)",
         }}
       >
-        ARCK<span className="text-gold">1</span>PRO
+        {/* O "1" na rampa clara sobre o vídeo e na rampa fechada sobre o
+            branco, onde a clara sumiria. */}
+        ARCK<span className={solido ? "text-gold-fundo-claro" : "text-gold"}>1</span>PRO
       </a>
 
       {/* Nav desktop — dois índices agrupados. Cada um abre um dropdown com as
@@ -269,16 +280,15 @@ export default function Header() {
                         key={item.href}
                         href={item.href}
                         onClick={() => setGrupoAberto(null)}
-                        className="nav-link"
+                        className="menu-item"
                         style={{
                           display: "block",
-                          padding: "var(--s-3) var(--s-4)",
-                          borderRadius: "var(--r-pill)",
-                          fontSize: "var(--fs-12)",
-                          fontWeight: 400,
-                          letterSpacing: "0.1em",
-                          textTransform: "uppercase",
-                          color: "var(--brand-cream)",
+                          padding: "10px 14px",
+                          borderRadius: 10,
+                          fontSize: 14,
+                          fontWeight: 500,
+                          letterSpacing: "-0.01em",
+                          color: "var(--ds-tinta)",
                           textDecoration: "none",
                           whiteSpace: "nowrap",
                         }}
@@ -335,6 +345,7 @@ export default function Header() {
 
       {/* Toggle mobile (3 barras) */}
       <button
+        ref={toggleRef}
         type="button"
         onClick={() => {
           setOpen((v) => !v);
@@ -394,11 +405,10 @@ export default function Header() {
                     justifyContent: "space-between",
                     padding: "var(--s-3) var(--s-4)",
                     borderRadius: "var(--r-pill)",
-                    fontSize: "var(--fs-14)",
-                    fontWeight: 400,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    color: "var(--brand-cream)",
+                    fontSize: 16,
+                    fontWeight: 600,
+                    letterSpacing: "-0.01em",
+                    color: "var(--ds-tinta)",
                     background: "none",
                     border: "none",
                     cursor: "pointer",
@@ -426,17 +436,16 @@ export default function Header() {
                         setOpen(false);
                         setGrupoAberto(null);
                       }}
+                      className="menu-item"
                       style={{
                         display: "block",
                         // Recuo alinha as rotas sob o rótulo do grupo.
-                        padding: "var(--s-2) var(--s-4) var(--s-2) var(--s-8)",
-                        borderRadius: "var(--r-pill)",
-                        fontSize: "var(--fs-13)",
-                        fontWeight: 400,
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                        color: "var(--brand-cream)",
-                        opacity: 0.85,
+                        padding: "10px 16px 10px 28px",
+                        borderRadius: 10,
+                        fontSize: 15,
+                        fontWeight: 500,
+                        letterSpacing: "-0.01em",
+                        color: "var(--ds-cinza)",
                         textDecoration: "none",
                       }}
                     >

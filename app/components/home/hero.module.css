@@ -1,0 +1,320 @@
+/* Hero da home no desenho da hero da salte.app: mídia em tela cheia com véu e
+   retícula, título centralizado com pílulas de foto no meio da frase, um CTA
+   em pílula branca e uma faixa de temas correndo no pé. As cores, as fotos e
+   o texto são os da ARCK1PRO; a chave liga em dourado. */
+
+.palco {
+  --hero-altura: max(600px, 100svh);
+  --hero-encolhe: 420px;
+  height: calc(var(--hero-altura) + var(--hero-encolhe));
+}
+
+/* Presa no topo enquanto o palco rola os 420px extras: nesse trecho ela
+   encolhe e arredonda os cantos, como a da salte, e depois sai junto. */
+.hero {
+  position: sticky;
+  top: 0;
+  height: var(--hero-altura);
+  isolation: isolate;
+  transform-origin: 50% 0;
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      animation: encolhe linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 420px;
+    }
+    @media (max-width: 640px) {
+      .hero {
+        animation-name: encolheCelular;
+      }
+    }
+  }
+}
+
+@keyframes encolhe {
+  to {
+    transform: translateY(24px) scale(0.965);
+    border-radius: 2rem;
+  }
+}
+
+@keyframes encolheCelular {
+  to {
+    transform: translateY(12px) scale(0.94);
+    border-radius: 1.5rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 599px) {
+  .palco {
+    --hero-encolhe: 0px;
+  }
+}
+
+/* Véu escuro uniforme + vinheta, para o branco do título ler em cima do vídeo. */
+.veu {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 100%),
+    rgba(0, 0, 0, 0.4);
+}
+
+/* Retícula de pontos que se adensa para baixo, como a halftone da salte. */
+.reticula {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+  mask-image: linear-gradient(180deg, transparent 45%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 45%, #000 100%);
+  opacity: 0.55;
+}
+
+.conteudo {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.5rem;
+  padding: calc(var(--header-h, 80px) + 2rem) 1.5rem 2rem;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--font-jakarta), var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(34px, 7.4vw, 76px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  max-width: 16ch;
+}
+
+/* As pílulas: do tamanho da letra, em em, para escalar junto com o título. */
+.forma {
+  display: inline-block;
+  position: relative;
+  vertical-align: -0.13em;
+  width: 1.6em;
+  height: 0.9em;
+  margin-inline: 0.06em;
+  border-radius: 0.45em;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.035em rgba(255, 255, 255, 0.3);
+}
+
+.forma img {
+  object-fit: cover;
+}
+
+.brilho {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0.04em 0.015em rgba(255, 255, 255, 0.6),
+    inset 0 0 0.18em 0.02em rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.chave {
+  background: var(--gold-grad-h);
+}
+
+.chaveBotao {
+  position: absolute;
+  top: 0.09em;
+  right: 0.09em;
+  width: 0.72em;
+  height: 0.72em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brand-gold);
+  box-shadow: 0 0.02em 0.1em rgba(0, 0, 0, 0.25);
+}
+
+.chaveBotao svg {
+  width: 58%;
+  height: 58%;
+}
+
+.apoio {
+  margin: 0;
+  max-width: 36rem;
+  font-family: var(--font-sans);
+  font-size: clamp(15px, 1.6vw, 18px);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--brand-gold-light);
+  outline-offset: 3px;
+}
+
+/* Faixa de temas no pé da hero, rolando sem fim e sumindo nas bordas. */
+.faixa {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  padding: 0 0 2rem;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.trilho {
+  display: flex;
+  width: max-content;
+  animation: faixa 60s linear infinite;
+}
+
+.faixa:hover .trilho {
+  animation-play-state: paused;
+}
+
+.grupo {
+  display: flex;
+  gap: 2.5rem;
+  padding-right: 2.5rem;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
+}
+
+@keyframes faixa {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Entrada: as pílulas crescem uma depois da outra e a chave liga. Só
+   transform nas pílulas; o texto do título não anima, por causa do LCP. */
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes liga {
+  from {
+    transform: translateX(-0.7em);
+    color: #8a8a8a;
+  }
+}
+
+@keyframes chaveFundo {
+  from {
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .forma {
+    animation: entra 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) 0.3s backwards;
+  }
+  .forma2 {
+    animation-delay: 0.45s;
+  }
+  .chave {
+    animation:
+      entra 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) 0.6s backwards,
+      chaveFundo 0.5s ease 1.4s backwards;
+  }
+  .chaveBotao {
+    animation: liga 0.5s cubic-bezier(0.3, 0.8, 0.3, 1.2) 1.4s backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trilho {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .conteudo {
+    gap: 1.25rem;
+  }
+  .item {
+    font-size: 14px;
+  }
+  .icone {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Em telas muito estreitas as pílulas apertariam a frase: saem, como na salte. */
+@media (max-width: 360px) {
+  .forma {
+    display: none;
+  }
+}
+
+/* Sem o botão de pausa do vídeo nesta hero, a pedido. */
+.hero :global(.hero-video-pausa) {
+  display: none;
+}
