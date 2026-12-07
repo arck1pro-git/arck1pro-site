@@ -161,3 +161,42 @@
 
 /* A secundária na mesma altura da primária. */
 .acoes :global(.ds-pill--claro) { height: 48px; padding: 0 24px; font-size: 15px; }
+
+/* Âncora dos fundadores (@id da Person em lib/empresa) abaixo do header fixo. */
+.fundador { scroll-margin-top: 100px; }
+
+/* ---- Dados da empresa: card claro com a ficha cadastral ---- */
+.dados {
+  scroll-margin-top: 100px;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dados h2 { margin: 0; }
+.dados > p { margin: 0; }
+.dadosLista {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.dadosLinha {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+@media (min-width: 640px) {
+  .dadosLinha {
+    grid-template-columns: 180px minmax(0, 1fr);
+    column-gap: 32px;
+  }
+}
+.dadosLinha dt {
+  font-weight: 600;
+  color: var(--ds-tinta);
+}
+.dadosLinha dd {
+  margin: 0;
+  color: var(--ds-cinza);
+}

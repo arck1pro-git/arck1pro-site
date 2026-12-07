@@ -5,25 +5,20 @@ import Link from 'next/link'
 import RouteHero from '@/app/components/RouteHero'
 import { ArrowUpRight, Building2, Leaf, MapPin, Workflow } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
-import { OG_IMAGE } from "@/lib/site";
+import { pageMetadata } from '@/lib/seo'
+import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
+import { EMPRESA, FUNDADORES, dataBR } from '@/lib/empresa'
+import { BLOG } from '@/lib/links-paginas'
 import s from './sobre.module.css'
 
-export const metadata: Metadata = {
-  title: 'Sobre — Método, Ecossistema e Governança',
+export const metadata: Metadata = pageMetadata({
+  title: 'Sobre a ARCK1PRO: Método, Ecossistema e Governança',
   description:
     'A história, o método próprio e a governança da ARCK1PRO: vinte anos estruturando incorporações de alto padrão no litoral catarinense.',
-  alternates: { canonical: '/sobre' },
-  openGraph: {
-    type: 'website',
-    locale: 'pt_BR',
-    siteName: 'ARCK1PRO',
-    url: '/sobre',
-    title: 'Sobre a ARCK1PRO — Método, Ecossistema e Governança',
-    description:
-      'A história, o método próprio e a governança da ARCK1PRO. Vinte anos de prática no litoral catarinense.',
-    images: [OG_IMAGE],
-  },
-}
+  ogDescription:
+    'A história, o método próprio e a governança da ARCK1PRO. Vinte anos de prática no litoral catarinense.',
+  path: '/sobre',
+})
 
 const timeline = [
   {
@@ -116,20 +111,23 @@ const missaoVisao = [
 ]
 
 // Card de foto do fundador no kit da salte: foto em cima (recorte 4:3 com o
-// rosto no terço de cima), nome, papel e a história logo abaixo.
+// rosto no terço de cima), nome, papel e a história logo abaixo. O id é o @id
+// da Person no grafo de lib/empresa.
 function Fundador({
+  id,
   src,
   name,
   role,
   children,
 }: {
+  id: string
   src: string
   name: string
   role: string
   children: ReactNode
 }) {
   return (
-    <article className="ds-card ds-card--midia">
+    <article id={id} className={`ds-card ds-card--midia ${s.fundador}`}>
       <div className={`ds-card__img ${s.fundadorImg}`}>
         <Image
           src={src}
@@ -160,6 +158,7 @@ export default function SobrePage() {
         background: '#ffffff',
       }}
     >
+      <BreadcrumbJsonLd items={[{ name: 'Sobre', path: '/sobre' }]} />
       {/* DOBRA 1 — Abertura */}
       <RouteHero
         eyebrow="Nossa História"
@@ -178,7 +177,7 @@ export default function SobrePage() {
           </div>
 
           <div className={s.fundadores}>
-            <Fundador src="/fabhricio.webp" name="Fabhrício ARI" role="Fundador · Arquiteto">
+            <Fundador id="fabricio-pavesi-junior" src="/fabhricio.webp" name="Fabhrício ARI" role="Fundador · Arquiteto">
               <p className="ds-texto">
                 Fabrício Pavesi Junior cresceu dentro do mercado da construção civil. Desde cedo
                 enxergou o projeto arquitetônico como ponto de partida de um negócio maior, e
@@ -192,14 +191,14 @@ export default function SobrePage() {
                 contratava.
               </p>
               <p className="ds-texto">
-                Com a especialização em incorporação imobiliária, passou a orientar incorporadores
-                de todo o Brasil interessados em atuar no litoral de Santa Catarina. A ARCK1PRO
+                Com a especialização em <Link href={BLOG.incorporacao} className="link-texto">incorporação imobiliária</Link>, passou a orientar incorporadores
+                de todo o Brasil interessados em atuar no <Link href="/portobelo" className="link-texto">litoral de Santa Catarina</Link>. A ARCK1PRO
                 começou como escritório de projetos e logo se tornou consultoria estratégica para
                 quem queria crescer na região.
               </p>
             </Fundador>
 
-            <Fundador src="/patricia-card.jpeg" name="Patrícia" role="Cofundadora · Arquiteta">
+            <Fundador id="patricia-nunes-pavesi" src="/patricia-card.jpeg" name="Patrícia" role="Cofundadora · Arquiteta">
               <p className="ds-texto">
                 Patrícia construiu sua carreira na arquitetura com foco em gestão e viabilidade.
                 Para ela, um bom projeto é aquele que fecha conta, conquista aprovação e viabiliza
@@ -215,6 +214,29 @@ export default function SobrePage() {
                 que hoje sustenta todo o ecossistema.
               </p>
             </Fundador>
+          </div>
+
+          {/* Dados cadastrais: identificação legal verificável na Receita Federal. */}
+          <div id="dados-da-empresa" className={`ds-card ${s.dados}`}>
+            <h2 className="ds-h3">Dados da empresa</h2>
+            <dl className={s.dadosLista}>
+              {[
+                ['Razão social', EMPRESA.razaoSocial],
+                ['CNPJ', EMPRESA.cnpj],
+                ['Situação', `${EMPRESA.situacao} desde ${dataBR(EMPRESA.inicioAtividade)}`],
+                ['Atividade principal', EMPRESA.atividadePrincipal],
+                ['Endereço', `${EMPRESA.endereco.rua}, ${EMPRESA.endereco.bairro}, ${EMPRESA.endereco.cidade}/${EMPRESA.endereco.uf}, CEP ${EMPRESA.endereco.cep}`],
+                ['Fundadores', FUNDADORES.map((f) => f.nome).join(' e ')],
+              ].map(([rotulo, valor]) => (
+                <div key={rotulo} className={s.dadosLinha}>
+                  <dt>{rotulo}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="ds-meta">
+              Fonte: cadastro da Receita Federal, consultado em {dataBR(EMPRESA.consultadoEm)}.
+            </p>
           </div>
         </div>
       </section>

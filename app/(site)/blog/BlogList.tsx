@@ -1,24 +1,31 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
+import type { PostCardData } from '@/app/components/PostCard'
+import { BLOG_PER_PAGE, blogPageHref } from './paginacao'
 import s from './blog.module.css'
 
-const PER_PAGE = 12
-
-export type BlogCard = {
-  id: number
-  slug: string
-  title: string
+export type BlogCard = PostCardData & {
   mainKeyword: string | null
-  imageUrl: string | null
   data: string | null
 }
 
-export default function BlogList({ posts }: { posts: BlogCard[] }) {
+// Sem busca, a página vem da URL (/blog?pagina=N) e os controles são links
+// reais: é assim que o Google chega aos posts além dos 12 primeiros. Antes a
+// troca de página era só um onClick, e o HTML servido só linkava 12 posts.
+// Com busca ativa o filtro é local, então a paginação volta a ser de estado.
+export default function BlogList({
+  posts,
+  pagina,
+}: {
+  posts: BlogCard[]
+  pagina: number
+}) {
   const [query, setQuery] = useState('')
-  const [page, setPage] = useState(1)
+  const [searchPage, setSearchPage] = useState(1)
+  const searching = query.trim().length > 0
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -30,14 +37,39 @@ export default function BlogList({ posts }: { posts: BlogCard[] }) {
     )
   }, [posts, query])
 
-  // Volta para a primeira página sempre que a busca muda
-  useEffect(() => {
-    setPage(1)
-  }, [query])
+  const totalPages = Math.max(1, Math.ceil(filtered.length / BLOG_PER_PAGE))
+  const currentPage = Math.min(searching ? searchPage : pagina, totalPages)
+  const paginated = filtered.slice((currentPage - 1) * BLOG_PER_PAGE, currentPage * BLOG_PER_PAGE)
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
-  const currentPage = Math.min(page, totalPages)
-  const paginated = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
+  const control = (
+    target: number,
+    label: ReactNode,
+    opts: { active?: boolean; disabled?: boolean; aria: string },
+  ) => {
+    const className = opts.active
+      ? `ds-pill ${s.paginaAtiva}`
+      : `ds-pill ds-pill--claro ${s.pagina}`
+    if (opts.disabled || opts.active || searching) {
+      return (
+        <button
+          key={opts.aria}
+          type="button"
+          aria-label={opts.aria}
+          aria-current={opts.active ? 'page' : undefined}
+          disabled={opts.disabled || opts.active}
+          onClick={() => setSearchPage(target)}
+          className={className}
+        >
+          {label}
+        </button>
+      )
+    }
+    return (
+      <Link key={opts.aria} href={blogPageHref(target)} aria-label={opts.aria} className={className}>
+        {label}
+      </Link>
+    )
+  }
 
   return (
     <>
@@ -56,7 +88,11 @@ export default function BlogList({ posts }: { posts: BlogCard[] }) {
             aria-label="Pesquisar artigos"
             placeholder="Pesquisar artigos…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              // Volta para a primeira página sempre que a busca muda
+              setSearchPage(1)
+            }}
             className={s.buscaCampo}
           />
         </div>
@@ -89,42 +125,18 @@ export default function BlogList({ posts }: { posts: BlogCard[] }) {
           </div>
 
           {totalPages > 1 && (
-            <nav aria-label="Páginas de artigos" className={s.paginacao}>
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                aria-label="Página anterior"
-                className={`ds-pill ds-pill--claro ${s.pagina}`}
-              >
-                ←
-              </button>
-
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => {
-                const active = n === currentPage
-                return (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setPage(n)}
-                    aria-current={active ? 'page' : undefined}
-                    aria-label={`Página ${n}`}
-                    className={active ? `ds-pill ${s.paginaAtiva}` : `ds-pill ds-pill--claro ${s.pagina}`}
-                  >
-                    {n}
-                  </button>
-                )
+            <nav aria-label="Paginação do blog" className={s.paginacao}>
+              {control(Math.max(1, currentPage - 1), '←', {
+                disabled: currentPage === 1,
+                aria: 'Página anterior',
               })}
-
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                aria-label="Próxima página"
-                className={`ds-pill ds-pill--claro ${s.pagina}`}
-              >
-                →
-              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
+                control(n, n, { active: n === currentPage, aria: `Página ${n}` }),
+              )}
+              {control(Math.min(totalPages, currentPage + 1), '→', {
+                disabled: currentPage === totalPages,
+                aria: 'Próxima página',
+              })}
             </nav>
           )}
         </>

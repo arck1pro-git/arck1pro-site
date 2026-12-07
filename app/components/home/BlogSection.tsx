@@ -1,23 +1,14 @@
 import Link from "next/link";
-import { apiUrl, getPublishedPosts, postDate, postSlug, type Post } from "@/lib/airticles";
+import { getAllPosts, postImage, postSlug, publishedAt, type Post } from "@/lib/airticles";
 
 // Blog da home no desenho de "Do blog da Salte": título e "Ver todos" numa
 // linha, quatro artigos com a capa arredondada em cima e o título e a data
 // embaixo, sem caixa em volta. Fundo cinza-claro.
 
-function extractImage(post: Post): string | null {
-  const direta = apiUrl(post.coverImageUrl ?? null);
-  if (direta) return direta;
-  const match = post.html?.match(/<img[^>]+src=["']([^"']+)["']/i);
-  return match ? apiUrl(match[1]) : null;
-}
-
 const formatoData = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
 
 function dataDoPost(post: Post) {
-  const d = postDate(post);
-  if (!d) return null;
-  const data = new Date(d);
+  const data = new Date(publishedAt(post));
   return Number.isNaN(data.getTime()) ? null : formatoData.format(data);
 }
 
@@ -26,7 +17,8 @@ export default async function BlogSection() {
   let error = false;
 
   try {
-    posts = (await getPublishedPosts()).slice(0, 4);
+    // Mesma fonte filtrada da listagem: só artigos no ar entram na home.
+    posts = (await getAllPosts()).slice(0, 4);
   } catch (err) {
     console.error("[BlogSection] Airticles API error:", err);
     error = true;
@@ -49,7 +41,7 @@ export default async function BlogSection() {
         ) : (
           <div className="ds-artigos">
             {posts.map((post) => {
-              const imageUrl = extractImage(post);
+              const imageUrl = postImage(post);
               const data = dataDoPost(post);
               return (
                 <Link key={post.id} href={`/blog/${postSlug(post)}`} className="ds-artigo">

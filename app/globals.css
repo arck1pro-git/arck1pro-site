@@ -1469,7 +1469,7 @@ body {
   }
 }
 
-/* =========================================================
+/* ==================================================
    MOVIMENTO REDUZIDO — o que ainda corria em laço
    ========================================================= */
 /* Quem desliga as animações no sistema já via as dobras, a esteira do
@@ -1491,3 +1491,14 @@ body {
 
   .cred-card { animation: none; }
 }
+=======
+/* Link no meio do texto corrido das páginas fixas (lib/links-paginas): herda a
+   cor do parágrafo, em fundo claro ou navy, e só ganha o sublinhado. */
+.link-texto {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 160ms ease;
+}
+.link-texto:hover { text-decoration-color: var(--brand-gold); }

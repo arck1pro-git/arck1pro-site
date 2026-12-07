@@ -4,14 +4,8 @@ import "./globals.css";
 import "./ds.css";
 
 // Base absoluta das URLs de metadata (canonical, OpenGraph, JSON-LD).
-import {
-  OG_IMAGE,
-  OG_IMAGE_ALT,
-  ORGANIZATION_ID,
-  SITE_URL,
-  WEBSITE_ID,
-} from "@/lib/site";
-import { WHATSAPP_NUMERO } from "@/lib/contato";
+import { OG_IMAGE, SITE_URL, jsonLdString } from "@/lib/site";
+import { entidadesJsonLd } from "@/lib/empresa";
 
 // Inter é variável: não precisa listar weight, vem com o eixo inteiro (o site
 // usa de 300 a 700).
@@ -59,14 +53,16 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC",
+    default: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
     template: "%s · ARCK1PRO",
   },
   // Até 160 caracteres: acima disso o Google corta a frase no meio na SERP.
   description:
-    "Hub de estruturação de incorporações de alto padrão em Porto Belo, SC. O ARI é o ativo com garantia real de 200% em unidades registradas em cartório.",
+    "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas. Porto Belo, SC.",
   applicationName: "ARCK1PRO",
-  alternates: { canonical: "/" },
+  // Sem alternates.canonical aqui de propósito: o layout é herdado por todas
+  // as rotas, e o canonical "/" que morava aqui fazia cada post do blog se
+  // declarar cópia da home. Cada página define a própria canônica.
   keywords: [
     "ARCK1PRO",
     "ARI",
@@ -85,28 +81,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: SITE_URL,
     siteName: "ARCK1PRO",
-    title: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC",
+    title: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
     description:
       "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas em cartório.",
-    // og.jpg, e não hero.png: aquela tem 2,7 MB e 2560px de lado, acima do
-    // que WhatsApp e X aceitam para gerar preview.
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: OG_IMAGE_ALT,
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC",
+    title: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
     description:
       "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas.",
-    images: [OG_IMAGE],
+    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -121,53 +107,9 @@ export const metadata: Metadata = {
   },
 };
 
-// O telefone sai de WHATSAPP_NUMERO, o mesmo que abastece os botões de
-// WhatsApp do header, do rodapé e das CTAs. O schema declarava 47 99145-8708
-// enquanto os botões e o llms.txt usavam 47 99200-6498: dois telefones para a
-// mesma empresa enfraquecem a ficha de negócio local.
-const TELEFONE_E164 = `+${WHATSAPP_NUMERO}`;
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": ["Organization", "RealEstateAgent"],
-      "@id": ORGANIZATION_ID,
-      name: "ARCK1PRO",
-      alternateName: "Arck1Pro",
-      url: SITE_URL,
-      logo: `${SITE_URL}/logo.png`,
-      description:
-        "Hub de estruturação de incorporações de alto padrão no litoral catarinense.",
-      foundingDate: "2004",
-      founder: { "@type": "Person", name: "Fabrício Pavesi Junior" },
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "Av. João Manoel Jacques, 160, Sala 1Z",
-        addressLocality: "Porto Belo",
-        addressRegion: "SC",
-        addressCountry: "BR",
-      },
-      telephone: TELEFONE_E164,
-      contactPoint: {
-        "@type": "ContactPoint",
-        telephone: TELEFONE_E164,
-        contactType: "customer service",
-        email: "atendimento@arck1pro.com.br",
-        availableLanguage: "Portuguese",
-      },
-      sameAs: ["https://www.instagram.com/arck1pro/"],
-    },
-    {
-      "@type": "WebSite",
-      "@id": WEBSITE_ID,
-      url: SITE_URL,
-      name: "ARCK1PRO",
-      publisher: { "@id": ORGANIZATION_ID },
-      inLanguage: "pt-BR",
-    },
-  ],
-};
+// Grafo de entidades (empresa, site, fundadores) em lib/empresa: mesma fonte
+// do rodapé, de /sobre e do llms.txt.
+const organizationJsonLd = entidadesJsonLd();
 
 export default function RootLayout({
   children,
@@ -186,7 +128,7 @@ export default function RootLayout({
       <body style={{ background: "var(--brand-navy)" }}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd) }}
         />
         {children}
       </body>

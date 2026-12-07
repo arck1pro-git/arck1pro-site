@@ -148,3 +148,28 @@
   margin: 12px 0 0;
   text-align: center;
 }
+
+/* ---- Como a simulação é calculada ---- */
+.container > h2,
+.container > p { margin: 0; }
+.container > p { max-width: 68ch; }
+.figura { margin: 20px 0 0; }
+/* Sobre a seção cinza o card da tabela vira branco. */
+.tabelaCardBranco { background: #ffffff; }
+.tabela td .destaque { color: var(--ds-tinta); font-weight: 600; }
+.legenda { margin: 12px 0 0; }
+
+/* ---- Guias, na coluna do título das perguntas ---- */
+.guias {
+  margin-top: 24px;
+  max-width: 420px;
+}
+.guias p { margin: 0 0 12px; }
+.guias ul {
+  margin: 0;
+  padding-left: 1.2em;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--ds-tinta);
+}

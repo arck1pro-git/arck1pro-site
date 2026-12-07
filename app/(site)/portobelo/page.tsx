@@ -4,25 +4,22 @@ import footerImg from '@/public/footer.jpg'
 import RouteHero from '@/app/components/RouteHero'
 import { ArrowUpRight } from "lucide-react";
 import { WHATSAPP_URL } from "@/lib/contato";
-import { OG_IMAGE } from "@/lib/site";
+import Link from 'next/link'
+import { pageMetadata } from '@/lib/seo'
+import { BLOG } from '@/lib/links-paginas'
+import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 import s from './portobelo.module.css'
 
-export const metadata: Metadata = {
-  title: 'Porto Belo — Epicentro da Costa Esmeralda',
+export const metadata: Metadata = pageMetadata({
+  // Título com a intenção de busca (investir em Porto Belo), e não o slogan da
+  // página: o H1 e o visual continuam os mesmos.
+  title: 'Investir em Porto Belo SC: valorização e dados · ARCK1PRO',
   description:
-    'Por que Porto Belo concentra a maior assimetria entre demanda e oferta de alto padrão no litoral catarinense. Tese, dados e estruturação ARCK1PRO.',
-  alternates: { canonical: '/portobelo' },
-  openGraph: {
-    type: 'website',
-    locale: 'pt_BR',
-    siteName: 'ARCK1PRO',
-    url: '/portobelo',
-    title: 'Porto Belo — Epicentro da Costa Esmeralda · ARCK1PRO',
-    description:
-      'A tese, os dados e a estruturação por trás do mercado de alto padrão de Porto Belo e da Costa Esmeralda.',
-    images: [OG_IMAGE],
-  },
-}
+    'Investir em imóveis em Porto Belo: valorização acima de 300% em cinco anos, liderança do Brasil em VGV lançado em 2024 e a tese da ARCK1PRO para o alto padrão.',
+  ogDescription:
+    'A tese, os dados e a estruturação por trás do mercado de alto padrão de Porto Belo e da Costa Esmeralda.',
+  path: '/portobelo',
+})
 
 const triade = [
   {
@@ -181,6 +178,7 @@ function Donut({ pct, center, label }: { pct: number; center: string; label: str
 export default function PortoBeloPage() {
   return (
     <main className={s.main}>
+      <BreadcrumbJsonLd items={[{ name: 'Porto Belo', path: '/portobelo' }]} />
       {/* DOBRA 1 — Abertura */}
       <RouteHero
         titulo={<>O litoral que redefiniu o Mercado imobiliário brasileiro</>}
@@ -212,7 +210,7 @@ export default function PortoBeloPage() {
             <div className={s.desdobramento}>
               <h2 className={`ds-h3 ${s.subtitulo}`}>De casa de veraneio a patrimônio</h2>
               <p className="ds-texto">
-                O comprador do litoral catarinense mudou. Famílias do Sul e do Centro-Oeste passaram a
+                O comprador do <Link href={BLOG.litoral} className="link-texto">litoral catarinense</Link> mudou. Famílias do Sul e do Centro-Oeste passaram a
                 viver aqui o ano inteiro, não só na temporada. Têm renda mais alta, dependem menos de
                 financiamento e fecham negócio com mais rapidez.
               </p>
@@ -227,8 +225,8 @@ export default function PortoBeloPage() {
             <div className={s.desdobramento}>
               <h2 className={`ds-h3 ${s.subtitulo}`}>O eixo que cresceu junto</h2>
               <p className="ds-texto">
-                Em vinte anos, o litoral catarinense se transformou num corredor contínuo de
-                valorização, de Florianópolis ao norte. As cidades desse eixo, até Piçarras,
+                Em vinte anos, o litoral catarinense se transformou num <Link href={BLOG.portoBeloOuBC} className="link-texto">corredor contínuo de
+                valorização</Link>, de Florianópolis ao norte. As cidades desse eixo, até Piçarras,
                 amadurecem no mesmo padrão, com três a cinco anos de diferença entre uma e outra.
                 Entender esse ritmo é saber em que ponto cada cidade está dentro do ciclo de valorização.
               </p>
@@ -451,7 +449,7 @@ export default function PortoBeloPage() {
           <div className={s.faixa}>
             <h2 className={`ds-h2 ${s.faixaTitulo}`}>O mercado está claro. Candidate-se para investir.</h2>
             <p className={`ds-lead ${s.faixaTexto}`}>
-              O ARI é o caminho para investir no litoral catarinense com proteção do capital e retorno
+              O <Link href="/ari" className="link-texto">ARI</Link> é o caminho para investir no litoral catarinense com proteção do capital e retorno
               garantido em contrato.
             </p>
             <div className={s.faixaAcoes}>

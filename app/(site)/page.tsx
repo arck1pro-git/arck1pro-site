@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import HeroSection from "@/app/components/home/HeroSection";
 import BlogSection from "@/app/components/home/BlogSection";
 import PilaresSection from '@/app/components/home/PilaresSection'
@@ -11,12 +12,14 @@ import PeopleSection from "@/app/components/home/PeopleSection";
 // branco da section logo abaixo, para o encontro das duas não marcar.
 // Título absoluto: o template do layout acrescenta o sufixo da marca, e na home
 // ele duplicaria "ARCK1PRO".
-export const metadata: Metadata = {
-  title: { absolute: "ARCK1PRO — Hub de Estruturação Imobiliária · Porto Belo SC" },
+export const metadata: Metadata = pageMetadata({
+  title: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
   description:
-    "Hub de estruturação de incorporações de alto padrão em Porto Belo, SC. O ARI é o ativo com garantia real de 200% em unidades registradas em cartório.",
-  alternates: { canonical: "/" },
-};
+    "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas. Porto Belo, SC.",
+  ogDescription:
+    "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas em cartório.",
+  path: "/",
+});
 
 export default function Home() {
   return (

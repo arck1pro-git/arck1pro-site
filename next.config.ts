@@ -51,24 +51,39 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
-
   // `permanent: true` emite 308, que é o 301 preservando o método. Toda URL
   // aqui tinha tráfego, link ou citação e respondia 404 — 404 com histórico é
   // autoridade jogada fora.
   async redirects() {
     return [
+      // Host canônico, primeiro para não haver dois saltos. Se o www estiver
+      // configurado como redirecionamento de domínio no painel da Vercel, a
+      // plataforma responde antes da aplicação e o 308 tem de ser marcado lá.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: `www.${HOST_CANONICO}` }],
+        destination: `https://${HOST_CANONICO}/:path*`,
+        permanent: true,
+      },
+
       // Páginas .html do site anterior.
       ...PAGINAS_ANTIGAS.map(({ origem, destino }) => ({
         source: origem,
         destination: destino,
         permanent: true,
       })),
+      { source: '/index.html', destination: '/', permanent: true },
+      { source: '/contato.html', destination: '/#contato', permanent: true },
+      { source: '/empreendimentos.html', destination: '/portobelo', permanent: true },
+      { source: '/portifolios/:path*', destination: '/portobelo', permanent: true },
+      { source: '/portfolios/:path*', destination: '/portobelo', permanent: true },
+      { source: '/politica_privacidade.html', destination: '/', permanent: true },
 
       // Listagem de empreendimentos do site anterior, sem o .html.
       { source: '/empreendimentos', destination: '/portobelo', permanent: true },
 
-      // /contato respondia 404 com 17 impressões na posição 2,5. O formulário
-      // e os canais vivem no rodapé, que já tem id="contato".
+      // /contato respondia 404. O formulário e os canais vivem no rodapé, que
+      // já tem id="contato".
       { source: '/contato', destination: '/#contato', permanent: true },
 
       // Posts que saíram do CMS. Cada um redireciona pelo id da URL antiga,
@@ -81,17 +96,16 @@ const nextConfig: NextConfig = {
           : []),
       ]),
 
-      // Host canônico. O www respondia com 307, que não consolida sinal e não
-      // é cacheado — daí os dois hosts aparecerem lado a lado no Search
-      // Console, com 48 URLs indexadas no www.
-      //
-      // ATENÇÃO: se o www estiver configurado como redirecionamento de domínio
-      // no painel da Vercel, a plataforma responde antes da aplicação e esta
-      // regra nunca roda. Nesse caso o 308 tem de ser marcado lá.
+      // A Airticles limita o slug a 100 caracteres: ao fixar o slug destes dois
+      // posts (02/12/2026) a URL longa antiga deixou de existir.
       {
-        source: '/:path*',
-        has: [{ type: 'host', value: `www.${HOST_CANONICO}` }],
-        destination: `https://${HOST_CANONICO}/:path*`,
+        source: '/blog/planejamento-sucessorio-patrimonial-por-que-ativos-imobiliarios-pesam-mais-que-ativos-financeiros-no-inventario',
+        destination: '/blog/planejamento-sucessorio-por-que-imoveis-pesam-no-inventario',
+        permanent: true,
+      },
+      {
+        source: '/blog/projecao-da-selic-para-2027-o-que-esperar-dos-juros-no-novo-mandato-e-como-isso-afeta-seus-investimentos',
+        destination: '/blog/projecao-da-selic-para-2027',
         permanent: true,
       },
     ];

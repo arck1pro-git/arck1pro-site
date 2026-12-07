@@ -4,7 +4,13 @@ import { notFound } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
 import RouteHero from '@/app/components/RouteHero'
 import s from './comparativo.module.css'
-import { OG_IMAGE } from '@/lib/site'
+import { pageMetadata } from '@/lib/seo'
+import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
+import AriFaq from '@/app/(site)/ari/AriFaq'
+import { comparativoFaqs } from '@/lib/comparativos-faq'
+import { SITE_URL, absoluteUrl, jsonLdString } from '@/lib/site'
+import { planejarLinks } from '@/lib/links-paginas'
+import TextoLinkado from '@/app/components/TextoLinkado'
 import {
   ARI,
   COMPARATIVOS,
@@ -31,26 +37,14 @@ export async function generateMetadata({
   const c = getComparativo(slug)
   if (!c) return {}
 
-  // Sem a marca no título da aba: o template do layout (`%s · ARCK1PRO`) já a
-  // acrescenta, e com ela aqui a aba saía "… Comparativo · ARCK1PRO · ARCK1PRO".
-  // O og:title não passa pelo template, então ali a marca vai escrita, como no
-  // /ari e no /portobelo.
-  const title = `${c.nome} ou ARI? Comparativo`
-  return {
-    title,
+  // pageMetadata usa title absoluto: a marca vai escrita aqui e o template do
+  // layout não a repete. og:image e twitter saem de lá também.
+  return pageMetadata({
+    title: `${c.nome} ou ARI? Comparativo · ARCK1PRO`,
     description: c.metaDescription,
-    alternates: { canonical: `/${c.slug}` },
-    openGraph: {
-      title: `${title} · ARCK1PRO`,
-      description: c.metaDescription,
-      url: `/${c.slug}`,
-      type: 'article',
-      // Declarar openGraph aqui substitui o bloco inteiro do layout, e não só
-      // os campos repetidos: sem esta linha as 10 comparações saíam sem
-      // og:image e eram compartilhadas sem preview.
-      images: [OG_IMAGE],
-    },
-  }
+    path: `/${c.slug}`,
+    type: 'article',
+  })
 }
 
 export default async function ComparativoPage({
@@ -65,9 +59,28 @@ export default async function ComparativoPage({
   // A tabela lista apenas os critérios em que o ARI leva vantagem. O título da
   // seção diz isso com todas as letras, para o recorte ficar explícito ao leitor.
   const criterios = DIMENSOES.filter((d) => c.vantagem[d] === 'ari')
+  const faqs = comparativoFaqs(c)
+  // Um plano para a página inteira: dissertação e depois os cards do fecho.
+  const links = planejarLinks(
+    [...c.dissertacao.paragrafos, ...c.porqueGanha.map((p) => p.texto)],
+    `/${c.slug}`,
+  )
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${absoluteUrl(`/${c.slug}`)}#faq`,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  }
 
   return (
     <main className={s.main}>
+      <BreadcrumbJsonLd items={[{ name: `${c.nome} ou ARI`, path: `/${c.slug}` }]} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
       {/* A mesma RouteHero das outras rotas internas, na escala grande da
           home. O marginTop negativo que puxa a hero para trás do header fica
           no <main>. */}
@@ -135,9 +148,18 @@ export default async function ComparativoPage({
           <h2 className="ds-h2">{c.dissertacao.titulo}</h2>
           <div className={s.paragrafos}>
             {c.dissertacao.paragrafos.map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}>
+                <TextoLinkado texto={p} link={links[i]} />
+              </p>
             ))}
           </div>
+        </div>
+
+        {/* Perguntas frequentes com os mesmos dados da tabela: formato que
+            buscadores e assistentes de IA extraem e citam. */}
+        <div className={`ds-container reveal ds-faq ${s.faq}`}>
+          <h2 className="ds-h2">Perguntas frequentes</h2>
+          <AriFaq items={faqs} />
         </div>
       </section>
 
@@ -155,7 +177,9 @@ export default async function ComparativoPage({
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 className="ds-h3">{p.titulo}</h3>
-                <p className="ds-texto">{p.texto}</p>
+                <p className="ds-texto">
+                  <TextoLinkado texto={p.texto} link={links[c.dissertacao.paragrafos.length + i]} />
+                </p>
               </li>
             ))}
           </ol>

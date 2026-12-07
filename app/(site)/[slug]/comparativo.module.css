@@ -127,3 +127,9 @@
 
 .cabeca { margin-bottom: clamp(40px, 5vw, 64px); }
 .chamadaTexto { max-width: 600px; }
+
+/* Perguntas frequentes no fim da seção cinza da dissertação, no .ds-faq do kit
+   (título à esquerda, perguntas à direita). */
+.faq {
+  margin-top: clamp(64px, 8vw, 112px);
+}

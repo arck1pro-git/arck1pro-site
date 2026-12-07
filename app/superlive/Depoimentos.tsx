@@ -4,9 +4,12 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import s from "./superlive.module.css";
 
-import type { Depoimento } from "@/lib/depoimentos";
-
-export type { Depoimento };
+export type Depoimento = {
+  id: string;
+  nome: string;
+  contexto: string;
+  frase: string;
+};
 
 // Os vídeos saem do Drive (Marketing › 7. Conteudos › 4. Depoimentos),
 // reduzidos para 540x960 em public/superlive. Nenhum é baixado antes do
@@ -68,10 +71,6 @@ export default function Depoimentos({ itens }: { itens: Depoimento[] }) {
             </div>
             <blockquote className={s.depoTexto}>
               <p>“{d.frase}”</p>
-              <footer>
-                <strong>{d.nome}</strong>
-                <span>{d.contexto}</span>
-              </footer>
             </blockquote>
           </li>
         ))}

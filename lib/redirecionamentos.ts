@@ -29,7 +29,7 @@ export const POSTS_APOSENTADOS: PostAposentado[] = [
     id: 20662,
     slug: 'credito-com-garantia-real-como-funciona-e-quando-faz-sentido',
     destino:
-      '/blog/garantia-real-por-que-esse-modelo-de-protecao-pesa-mais-que-qualquer-promessa-verbal',
+      '/blog/credito-com-garantia-real-como-funciona-tipos-de-garantia-e-riscos',
   },
   {
     // Investir em terreno antes da incorporação → a tese de terreno é a etapa
@@ -43,7 +43,7 @@ export const POSTS_APOSENTADOS: PostAposentado[] = [
     // com o número do próprio produto, o que nenhum post substitui.
     id: 20666,
     slug: 'quanto-rende-r-100-mil-investidos-no-ari-frente-a-cdb-e-poupanca',
-    destino: '/simulador',
+    destino: '/quanto-rende-100-mil',
   },
 ]
 

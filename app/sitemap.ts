@@ -1,54 +1,56 @@
 import type { MetadataRoute } from 'next'
-import { getPublishedPosts, postDate, postSlug } from '@/lib/airticles'
+import { getAllPosts, postSlug } from '@/lib/airticles'
 import { COMPARATIVOS } from '@/lib/comparativos'
+import { GUIAS, GUIA_SLUGS } from '@/lib/guias'
 import { SITE_URL } from '@/lib/site'
 
+// Gerado a cada pedido. Com `revalidate` o sitemap ficou preso na versão do
+// deploy de 20/10/2026 (68 posts, enquanto o blog já listava 84): os 16 posts
+// publicados depois não chegavam ao Google. A listagem da API já tem cache de
+// 5 minutos (lib/airticles), então gerar a cada pedido não pesa na API.
+export const dynamic = 'force-dynamic'
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date()
+  // Páginas fixas e comparativos vão sem lastmod: a data do build mudava a cada
+  // regeração sem o conteúdo mudar, e o Google aprende a ignorar lastmod que
+  // não é confiável. Posts e guias levam a data real da última alteração.
 
   // /empreendimentos e /contato saíram daqui junto com as páginas: estavam
   // listadas e respondiam 404, o que derruba a confiança do sitemap inteiro.
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 1.0,
-      images: [`${SITE_URL}/og.jpg`],
+      images: [`${SITE_URL}/hero.png`],
     },
     {
       url: `${SITE_URL}/confianca`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/ari`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.95,
     },
     {
       url: `${SITE_URL}/simulador`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: `${SITE_URL}/portobelo`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/sobre`,
-      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.75,
     },
     {
       url: `${SITE_URL}/blog`,
-      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.7,
     },
@@ -58,30 +60,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // rotas, então uma comparação nova entra no sitemap sozinha.
   const comparativos: MetadataRoute.Sitemap = COMPARATIVOS.map((c) => ({
     url: `${SITE_URL}/${c.slug}`,
-    lastModified: now,
     changeFrequency: 'monthly',
     priority: 0.7,
   }))
 
-  // Posts do blog — falha em silêncio se a API estiver indisponível no build.
-  //
-  // getPublishedPosts percorre todas as páginas da API e descarta os
-  // agendados. Com o `limit: '200'` de antes a API devolvia só os 50
-  // primeiros, e os agendados entravam no sitemap com data de 2027.
+  // Guias do investidor (páginas comerciais), com a data da última revisão.
+  const guias: MetadataRoute.Sitemap = GUIA_SLUGS.map((slug) => ({
+    url: `${SITE_URL}/${slug}`,
+    lastModified: new Date(GUIAS[slug].atualizadoEm),
+    changeFrequency: 'monthly',
+    priority: 0.85,
+  }))
+
+  // Posts do blog: todas as páginas da API, só artigos no ar.
   let postRoutes: MetadataRoute.Sitemap = []
   try {
-    const posts = await getPublishedPosts()
+    const items = await getAllPosts()
     // postSlug, e não post.id: o id só existe como atalho que redireciona para
     // o slug, e sitemap com URL que redireciona é URL desperdiçada.
-    postRoutes = posts.map((post) => ({
+    postRoutes = items.map((post) => ({
       url: `${SITE_URL}/blog/${postSlug(post)}`,
-      lastModified: new Date(post.updatedAt ?? postDate(post) ?? now),
+      lastModified: post.updatedAt ? new Date(post.updatedAt) : undefined,
       changeFrequency: 'monthly',
       priority: 0.6,
     }))
-  } catch {
-    // sem posts no sitemap quando a API não responde
+  } catch (err) {
+    console.error('[sitemap] Airticles API error:', err)
+    // Relança: a resposta vira erro 5xx, que o Google trata como temporário e
+    // tenta de novo, em vez de receber um sitemap sem posts.
+    throw err
   }
 
-  return [...staticRoutes, ...comparativos, ...postRoutes]
+  return [...staticRoutes, ...guias, ...comparativos, ...postRoutes]
 }
