@@ -18,6 +18,7 @@ export type GuiaSlug =
   | 'investimento-isento-de-imposto-de-renda'
   | 'onde-investir-100-mil'
   | 'ari-e-confiavel'
+  | 'investir-em-incorporacao-imobiliaria'
 
 export type Tabela = {
   legenda: string
@@ -445,6 +446,102 @@ export const GUIAS: Record<GuiaSlug, Guia> = {
     ],
     mensagemWhatsapp: 'Oi, vim pela página O ARI é confiável e quero tirar dúvidas sobre a segurança',
     atualizadoEm: ATUALIZADO_EM,
+  },
+  'investir-em-incorporacao-imobiliaria': {
+    slug: 'investir-em-incorporacao-imobiliaria',
+    nome: 'Investir em incorporação imobiliária',
+    tituloSeo: 'Investir em incorporação imobiliária: como funciona',
+    descricao:
+      'Como investir em incorporação imobiliária sendo pessoa física: as formas de entrar, as proteções previstas em lei, os riscos e onde o ARI se encaixa.',
+    eyebrow: 'Guia do investidor',
+    titulo: 'Como investir em incorporação imobiliária',
+    resposta: `Incorporação imobiliária é a atividade de viabilizar e vender unidades de um empreendimento antes ou durante a obra, regulada pela Lei 4.591/1964. A pessoa física pode participar comprando na planta, por fundos e títulos imobiliários ou como sócia da operação. No ARI, o investidor entra como sócio participante de uma SCP, com aporte mínimo de ${ARI_CONDICOES.aporteMinimo} e garantia de 200% em unidades registradas em cartório.`,
+    destaques: [
+      'Incorporação regulada pela Lei 4.591/1964.',
+      'Patrimônio de afetação previsto na Lei 10.931/2004.',
+      `No ARI: aporte mínimo de ${ARI_CONDICOES.aporteMinimo} e prazos de ${ARI_CONDICOES.prazos}.`,
+      'Garantia de 200% em unidades registradas em cartório.',
+    ],
+    secoes: [
+      {
+        id: 'o-que-e',
+        titulo: 'O que é incorporação imobiliária',
+        paragrafos: [
+          'Incorporar é transformar um terreno em um empreendimento com unidades vendáveis: estudar a viabilidade, aprovar o projeto, registrar a incorporação no cartório de imóveis, vender e entregar. A Lei 4.591/1964 define a figura do incorporador e o obriga a registrar o memorial de incorporação antes de vender qualquer unidade.',
+          'É na fase de estruturação, antes do lançamento, que a operação mais precisa de capital e onde se forma a maior parte da margem do empreendimento.',
+        ],
+      },
+      {
+        id: 'formas-de-investir',
+        titulo: 'As formas de investir em incorporação',
+        lista: [
+          'Comprar na planta: o investidor adquire uma unidade e ganha com a valorização até a entrega, mas assume a obra, os custos da compra e a revenda.',
+          'Fundos imobiliários de desenvolvimento: cotas negociadas em bolsa, com gestão de terceiros e preço que oscila todos os dias.',
+          'Títulos de crédito imobiliário, como CRI: o investidor empresta para a operação e recebe juros, sem participar do resultado.',
+          `Sociedade em Conta de Participação: o investidor entra como sócio participante da operação e é remunerado pelo resultado dela. É o modelo do ARI, com ${ARI_CONDICOES.grupo}.`,
+        ],
+      },
+      {
+        id: 'protecoes',
+        titulo: 'As proteções que a lei prevê',
+        lista: [
+          'Registro da incorporação no cartório de imóveis, com o memorial de incorporação, antes de qualquer venda.',
+          'Patrimônio de afetação (Lei 10.931/2004): o terreno, a obra e os recursos de um empreendimento ficam separados do restante do patrimônio do incorporador.',
+          'Contrato da SCP regido pelo Código Civil (arts. 991 a 996), com os direitos do sócio participante por escrito.',
+        ],
+      },
+      {
+        id: 'ari',
+        titulo: 'Onde o ARI se encaixa',
+        paragrafos: [
+          `O ARI foi criado pela ARCK1PRO para financiar a fase de estruturação de empreendimentos de alto padrão no litoral catarinense. O investidor escolhe o prazo de ${ARI_CONDICOES.prazos} e o recebimento ${ARI_CONDICOES.recebimento}, com retorno estimado de 1,5% a 3% ao mês e rendimento isento de Imposto de Renda.`,
+        ],
+        lista: ARI_DIFERENCIAIS,
+      },
+      {
+        id: 'riscos',
+        titulo: 'Os riscos, com todas as letras',
+        lista: [
+          `Liquidez baixa: ${inicioMinusculo(ARI.liquidez)}.`,
+          'Prazos de obra e de venda podem mudar com o mercado e com a aprovação do projeto.',
+          'O retorno de 1,5% a 3% ao mês é estimado, e rentabilidade passada não garante resultado futuro.',
+          `O acesso é ${ARI_CONDICOES.acesso}: nem todo perfil é aceito.`,
+        ],
+      },
+      {
+        id: 'o-que-conferir',
+        titulo: 'O que conferir antes de investir',
+        listaOrdenada: true,
+        lista: [
+          'Confirme o registro da incorporação e leia o memorial de incorporação no cartório de imóveis.',
+          'Verifique se o empreendimento tem patrimônio de afetação.',
+          'Leia o contrato e confirme prazo, forma de remuneração e garantias.',
+          'Peça as matrículas das unidades dadas em garantia.',
+          'Pesquise a empresa responsável pelo CNPJ e o histórico de entregas.',
+        ],
+      },
+    ],
+    simulador: { capital: CEM_MIL, prazo: 36, forma: 'mensal', titulo: 'Simule a sua participação no ARI' },
+    mostrarProtecoes: true,
+    faqs: [
+      {
+        q: 'Pessoa física pode investir em incorporação imobiliária?',
+        a: 'Sim. A pessoa física pode comprar unidades na planta, investir em fundos e títulos imobiliários ou entrar como sócia participante de uma Sociedade em Conta de Participação, como no ARI.',
+      },
+      {
+        q: 'Qual a diferença entre comprar na planta e investir na incorporação?',
+        a: 'Quem compra na planta é dono de uma unidade e depende da valorização e da revenda. Quem investe na incorporação participa do resultado da operação inteira, sem precisar vender a unidade depois.',
+      },
+      {
+        q: 'O que é patrimônio de afetação?',
+        a: 'É a separação do terreno, da obra e dos recursos de um empreendimento do restante do patrimônio do incorporador, prevista na Lei 10.931/2004. Ela protege o empreendimento das dívidas de outras operações da empresa.',
+      },
+      seguro,
+      aporteMinimo,
+      isencaoAri,
+    ],
+    mensagemWhatsapp: 'Oi, vim pela página Investir em incorporação imobiliária e quero entender como participar',
+    atualizadoEm: '2026-12-14',
   },
 }
 

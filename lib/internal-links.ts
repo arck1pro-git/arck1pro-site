@@ -35,6 +35,7 @@ export const LINK_RULES: LinkRule[] = [
   page('/onde-investir-100-mil', 'onde investir'),
   page('/investimento-isento-de-imposto-de-renda', 'isento de imposto de renda', 'isenção de imposto de renda', 'isentos de imposto de renda'),
   page('/ari-e-confiavel', 'é confiável'),
+  page('/investir-em-incorporacao-imobiliaria', 'investir em incorporação imobiliária', 'investir em incorporação', 'investir na incorporação'),
   // Destino do grupo do litoral. "Porto Belo" sozinho fica com o post 20657,
   // que compara as cidades; aqui só os termos de quem quer investir na cidade.
   page('/portobelo', 'investir em Porto Belo', 'imóveis em Porto Belo', 'Costa Esmeralda'),
@@ -141,7 +142,8 @@ export const LINK_RULES: LinkRule[] = [
   // SCP: o Google já mostra mais o post 20715 (cerca de 200 impressões em 90
   // dias, contra cerca de 120 do 20391); ele é o central do tema.
   post(20715, 'Sociedade em Conta de Participação', 'SCP'),
-  post(24764, 'incorporação imobiliária', 'incorporações imobiliárias'),
+  // Incorporação: o Google posiciona melhor o post 18455 (dez/2026), que vira o central do tema.
+  post(18455, 'incorporação imobiliária', 'incorporações imobiliárias'),
   post(24765, 'investimento imobiliário', 'investimentos imobiliários'),
   post(20652, 'garantia real', 'garantias reais'),
   post(20650, 'holding patrimonial', 'holdings patrimoniais', 'holding'),
