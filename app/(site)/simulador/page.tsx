@@ -38,9 +38,9 @@ const faqJsonLd = {
 }
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Simulador do ARI: Calcule seu Retorno · ARCK1PRO',
+  title: 'Simulador de investimento: calcule o retorno do ARI · ARCK1PRO',
   description:
-    'Simule o retorno do Ativo de Renda Imobiliária da ARCK1PRO por capital, prazo e forma de recebimento. Rendimento isento de Imposto de Renda.',
+    'Simulador de investimento do ARI: veja quanto rende o seu capital por prazo e forma de recebimento, com rendimento isento de Imposto de Renda.',
   path: '/simulador',
 })
 
@@ -59,7 +59,7 @@ export default function SimuladorPage() {
     <main className={s.main}>
       <BreadcrumbJsonLd items={[{ name: 'Simulador', path: '/simulador' }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
-      <RouteHero escala="grande" titulo={<>Simule o seu retorno</>} />
+      <RouteHero escala="grande" titulo={<>Simulador de investimento</>} />
 
       {/* Bem mais estreito que o contêiner de 1280px: o conteúdo é um campo,
           um par de botões e uma tabela de cinco colunas. */}
