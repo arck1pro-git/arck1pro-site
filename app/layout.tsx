@@ -53,12 +53,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
+    default: "Investimento Imobiliário em Porto Belo SC | ARCK1PRO",
     template: "%s · ARCK1PRO",
   },
   // Até 160 caracteres: acima disso o Google corta a frase no meio na SERP.
   description:
-    "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas. Porto Belo, SC.",
+    "Conheça a ARCK1PRO, estruturadora de incorporações de alto padrão no litoral catarinense, e veja como participar de um empreendimento por meio do ARI.",
   applicationName: "ARCK1PRO",
   // Sem alternates.canonical aqui de propósito: o layout é herdado por todas
   // as rotas, e o canonical "/" que morava aqui fazia cada post do blog se
@@ -82,16 +82,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     siteName: "ARCK1PRO",
-    title: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
+    title: "Investimento Imobiliário em Porto Belo SC | ARCK1PRO",
     description:
-      "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas em cartório.",
+      "Conheça a ARCK1PRO, estruturadora de incorporações de alto padrão no litoral catarinense, e veja como participar de um empreendimento por meio do ARI.",
     images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ARCK1PRO: Hub de Estruturação Imobiliária em Porto Belo SC",
+    title: "Investimento Imobiliário em Porto Belo SC | ARCK1PRO",
     description:
-      "Estruturação de incorporações de alto padrão no litoral catarinense. ARI com garantia real de 200% em unidades registradas.",
+      "Conheça a ARCK1PRO, estruturadora de incorporações de alto padrão no litoral catarinense, e veja como participar de um empreendimento por meio do ARI.",
     images: [OG_IMAGE.url],
   },
   robots: {

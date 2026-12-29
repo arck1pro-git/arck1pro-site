@@ -3,6 +3,7 @@ import {
   HOST_CANONICO,
   PAGINAS_ANTIGAS,
   POSTS_APOSENTADOS,
+  POSTS_REDIRECIONADOS_301,
 } from "./lib/redirecionamentos";
 
 // Cabeçalhos de segurança aplicados a todas as rotas.
@@ -85,6 +86,13 @@ const nextConfig: NextConfig = {
       // /contato respondia 404. O formulário e os canais vivem no rodapé, que
       // já tem id="contato".
       { source: '/contato', destination: '/#contato', permanent: true },
+
+      // Unificação de conteúdo: status 301 explícito (permanent: true gera 308).
+      ...POSTS_REDIRECIONADOS_301.map(({ slug, destino }) => ({
+        source: `/blog/${slug}`,
+        destination: destino,
+        statusCode: 301,
+      })),
 
       // Posts que saíram do CMS. Cada um redireciona pelo id da URL antiga,
       // pelo id com slug na cauda e pelo próprio slug.

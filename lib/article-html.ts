@@ -6,12 +6,8 @@
 // Aqui o documento é separado em corpo limpo + dados estruturados próprios do
 // artigo (FAQPage, por exemplo), que são reemitidos pela página.
 
-import { rewriteAirticlesLinks } from './internal-links'
-
-// Posts que saíram do ar e têm substituto: links antigos vão direto para ele.
-const SLUG_SUBSTITUIDO: Record<string, string> = {
-  'quanto-rende-r-100-mil-investidos-no-ari-frente-a-cdb-e-poupanca': '/quanto-rende-100-mil',
-}
+import { rewriteAirticlesLinks, rewriteRedirectedBlogLinks } from './internal-links'
+import { DESTINO_POR_SLUG_APOSENTADO } from './redirecionamentos'
 
 const HEAD_RE = /<head[\s\S]*?<\/head>/gi
 const BODY_RE = /<body[^>]*>([\s\S]*?)<\/body>/i
@@ -86,7 +82,10 @@ export function cleanArticleHtml(raw: string | null | undefined): CleanArticle {
   const bodyMatch = raw.match(BODY_RE)
   const body = bodyMatch ? bodyMatch[1] : raw.replace(HEAD_RE, '')
 
-  const html = rewriteAirticlesLinks(hardenHtml(body), SLUG_SUBSTITUIDO)
+  const html = rewriteRedirectedBlogLinks(
+    rewriteAirticlesLinks(hardenHtml(body), DESTINO_POR_SLUG_APOSENTADO),
+    DESTINO_POR_SLUG_APOSENTADO,
+  )
     .replace(DOC_TAGS_RE, '')
     .replace(HEAD_ONLY_TAGS_RE, '')
     // Imagens do corpo carregam sob demanda: estão abaixo da capa e da hero,
