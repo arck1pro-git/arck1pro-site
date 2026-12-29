@@ -1,3 +1,5 @@
+import { SLUGS_REDIRECIONADOS } from './redirecionamentos'
+
 // Sobrescrevível só para testes locais contra uma API simulada; em produção
 // a variável não existe e vale o host oficial.
 const API_BASE = process.env.AIRTICLES_API_BASE || 'https://api.airticles.ai'
@@ -111,9 +113,17 @@ export async function getPost(id: string): Promise<PostDetail> {
   return apiGet<PostDetail>(`${API_BASE}/api/posts/${id}`)
 }
 
-/** Um artigo está no ar se não está em produção/erro e, se agendado, já venceu. */
-export function isLive(post: Pick<Post, 'status' | 'scheduledAt'>, now = Date.now()): boolean {
+/** Um artigo está no ar se não está em produção/erro, não foi redirecionado e, se agendado, já venceu. */
+export function isLive(
+  post: Pick<Post, 'status' | 'scheduledAt'> & Partial<Pick<Post, 'slug' | 'title'>>,
+  now = Date.now(),
+): boolean {
   if (STATUS_FORA_DO_AR.has(post.status)) return false
+  if (post.slug || post.title) {
+    if (SLUGS_REDIRECIONADOS.has(postSlug({ slug: post.slug, title: post.title ?? '' }))) {
+      return false
+    }
+  }
   if (post.status === 'Agendado') {
     const when = post.scheduledAt ? Date.parse(post.scheduledAt) : NaN
     return Number.isFinite(when) && when <= now

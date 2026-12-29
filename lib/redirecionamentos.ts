@@ -47,9 +47,29 @@ export const POSTS_APOSENTADOS: PostAposentado[] = [
   },
 ]
 
-/** Slug aposentado → destino. Usado na reescrita dos links dentro dos artigos. */
-export const DESTINO_POR_SLUG_APOSENTADO: Record<string, string> = Object.fromEntries(
-  POSTS_APOSENTADOS.filter((p) => p.slug).map((p) => [p.slug as string, p.destino]),
+/** Post redirecionado com HTTP 301 por consolidação de tema (sem cadeia). */
+export type PostRedirecionado301 = {
+  slug: string
+  destino: string
+}
+
+export const POSTS_REDIRECIONADOS_301: PostRedirecionado301[] = [
+  {
+    // Unificação do tema ARI: /ari é a página principal.
+    slug: 'ari-o-que-e-o-ativo-de-renda-imobiliaria-e-como-funciona-esse-investimento',
+    destino: '/ari',
+  },
+]
+
+/** Slug aposentado ou redirecionado → destino. Usado na reescrita dos links dentro dos artigos. */
+export const DESTINO_POR_SLUG_APOSENTADO: Record<string, string> = Object.fromEntries([
+  ...POSTS_APOSENTADOS.filter((p) => p.slug).map((p) => [p.slug as string, p.destino]),
+  ...POSTS_REDIRECIONADOS_301.map((p) => [p.slug, p.destino]),
+])
+
+/** Slugs que redirecionam e não devem aparecer no sitemap, listagem nem relacionados. */
+export const SLUGS_REDIRECIONADOS: ReadonlySet<string> = new Set(
+  Object.keys(DESTINO_POR_SLUG_APOSENTADO),
 )
 
 /** Páginas .html do site anterior. Seguiam em 404 desde a migração, e

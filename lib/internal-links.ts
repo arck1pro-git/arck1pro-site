@@ -160,6 +160,8 @@ export const MAX_LINKS_INTERNOS_TOTAL = 10
 
 const AIRTICLES_BLOG_RE =
   /<a\b([^>]*?)\shref=(["'])https?:\/\/[a-z0-9-]+\.blogs\.airticles\.ai\/posts\/([^"'#?]+)[^"']*\2([^>]*)>/gi
+const INTERNAL_BLOG_LINK_RE =
+  /<a\b([^>]*?)\shref=(["'])(?:https?:\/\/(?:www\.)?arck1pro\.com\.br)?\/blog\/([^"'#?/]+)\/?(?:[?#][^"']*)?\2([^>]*)>/gi
 const TARGET_REL_RE = /\s(?:target|rel)=(["'])[^"']*\1/gi
 
 /**
@@ -175,6 +177,24 @@ export function rewriteAirticlesLinks(html: string, slugAtual: Record<string, st
     const attrs = `${before}${after}`.replace(TARGET_REL_RE, '')
     return `<a${attrs} href="${href}">`
   })
+}
+
+/**
+ * Links internos diretos (/blog/<slug> ou https://arck1pro.com.br/blog/<slug>)
+ * que apontam para posts redirecionados passam a apontar direto ao destino final.
+ */
+export function rewriteRedirectedBlogLinks(
+  html: string,
+  slugAtual: Record<string, string>,
+): string {
+  return html.replace(
+    INTERNAL_BLOG_LINK_RE,
+    (full, before: string, q: string, slug: string, after: string) => {
+      const destino = slugAtual[slug.toLowerCase()]
+      if (!destino) return full
+      return `<a${before} href=${q}${destino}${q}${after}>`
+    },
+  )
 }
 
 // Elementos onde o linker não entra.

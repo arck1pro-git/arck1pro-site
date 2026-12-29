@@ -20,14 +20,34 @@ import { produtoAriJsonLd } from '@/lib/empresa'
 import { pageMetadata } from '@/lib/seo'
 import { BLOG } from '@/lib/links-paginas'
 import { ARI_FAQS as faqs, ARI_METRICAS as metrics, ARI_PROTECOES as protecoes } from '@/lib/ari-conteudo'
+import GuiasIncorporacaoSection, {
+  type GuiaIncorporacaoItem,
+} from '@/app/components/GuiasIncorporacaoSection'
 import s from './ari.module.css'
 
+const GUIAS_ARI: readonly GuiaIncorporacaoItem[] = [
+  {
+    slug: 'contrato-de-sociedade-em-conta-de-participacao-o-que-conferir-antes-de-assinar',
+    tituloFallback: 'Contrato de SCP: o que conferir antes de assinar',
+  },
+  {
+    slug: 'scp-uma-estrutura-para-participar-do-mercado-imobiliario',
+    tituloFallback: 'SCP: Uma Estrutura para Participar do Mercado Imobiliário',
+  },
+  {
+    slug: 'patrimonio-de-afetacao-o-que-e-e-como-protege-quem-investe-em-incorporacao',
+    tituloFallback: 'Patrimônio de afetação: o que é e como protege o investidor',
+  },
+  {
+    slug: 'arck1pro-e-confiavel-como-verificar-governanca-garantias-e-registros',
+    tituloFallback: 'ARCK1PRO é confiável? Governança, garantias e registros',
+  },
+]
+
 export const metadata: Metadata = pageMetadata({
-  title: 'ARI: Ativo de Renda Imobiliária com Garantia Real · ARCK1PRO',
+  title: 'ARI: Ativo de Renda Imobiliária via SCP | ARCK1PRO',
   description:
-    'ARI: ativo de renda imobiliária em SCP, com garantia real de 200% em unidades registradas em cartório e rendimento isento de Imposto de Renda.',
-  ogDescription:
-    'SCP com previsibilidade contratual, garantia real de 200% em unidades registradas em cartório e isenção de Imposto de Renda.',
+    'Entenda como funciona o ARI da ARCK1PRO: participação em incorporação via SCP, prazos, proteções previstas em contrato e pontos a avaliar antes do aporte.',
   path: '/ari',
 })
 
@@ -256,6 +276,8 @@ export default function AriPage() {
           </div>
         </div>
       </section>
+
+      <GuiasIncorporacaoSection itens={GUIAS_ARI} cinza />
     </main>
   )
 }
