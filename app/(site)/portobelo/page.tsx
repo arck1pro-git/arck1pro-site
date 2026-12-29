@@ -9,6 +9,44 @@ import { pageMetadata } from '@/lib/seo'
 import { BLOG } from '@/lib/links-paginas'
 import BreadcrumbJsonLd from '@/app/components/BreadcrumbJsonLd'
 import s from './portobelo.module.css'
+import AriFaq from '@/app/(site)/ari/AriFaq'
+import { SITE_URL, jsonLdString } from '@/lib/site'
+
+// Perguntas de quem busca investir em Porto Belo. As respostas repetem só os
+// dados já citados nas dobras desta página, com as mesmas fontes.
+const faqs = [
+  {
+    q: 'Vale a pena investir em imóveis em Porto Belo?',
+    a: 'Os dados apontam para um mercado em expansão: Porto Belo liderou o Brasil em VGV lançado em 2024, com R$ 11,45 bilhões, e vendeu 9.107 das 10.912 unidades lançadas, uma absorção de 83% (ABRAINC / GeoBrain). A oferta de alto padrão ainda é menor do que a procura.',
+  },
+  {
+    q: 'Quanto os imóveis valorizaram em Porto Belo?',
+    a: 'Mais de 300% em cinco anos, acima de Itapema (96%) e de Balneário Camboriú (82%) no mesmo período (FipeZAP).',
+  },
+  {
+    q: 'Porto Belo ou Balneário Camboriú: onde investir?',
+    a: 'Balneário Camboriú é um mercado consolidado, com terrenos escassos e m² de R$ 15.215 (FIPEZAP). Porto Belo está no ponto de inflexão: tem um terço da oferta de Itapema e recebe a demanda que não cabe mais nas duas vizinhas.',
+  },
+  {
+    q: 'Quais obras estão previstas para a região?',
+    a: 'Píer Oporto, Hard Rock Café sobre a água, golfe resort, marina e a reurbanização do Perequê. São mais de R$ 200 milhões em obras na região.',
+  },
+  {
+    q: 'Como investir em Porto Belo sem comprar um imóvel?',
+    a: 'Pelo ARI, o investidor entra como sócio participante de uma Sociedade em Conta de Participação em empreendimentos de alto padrão do litoral catarinense, com aporte mínimo de R$ 50.000 e garantia de 200% em unidades registradas em cartório.',
+  },
+]
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${SITE_URL}/portobelo#faq`,
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
 
 export const metadata: Metadata = pageMetadata({
   // Título com a intenção de busca (investir em Porto Belo), e não o slogan da
@@ -439,6 +477,18 @@ export default function PortoBeloPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Perguntas frequentes: o mesmo bloco .ds-faq do /ari. */}
+      <section className="ds-secao" id="faq">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
+        <div className="ds-container reveal ds-faq">
+          <div>
+            <h2 className="ds-h2">Perguntas sobre investir em Porto Belo</h2>
+          </div>
+
+          <AriFaq items={faqs} />
         </div>
       </section>
 
